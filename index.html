@@ -99,7 +99,7 @@ button,input,select{font:inherit}button{transition:background .14s,box-shadow .1
 .scoreboard{background:#fff6d5;border:1.4px solid #ddc77e;border-radius:13px}.outs-count{color:#85570d}.out-light{border-color:#9c8a59;background:#fffdf6}.out-light.on{background:#eda83d;border-color:#a57926;box-shadow:none}.runner-text{color:var(--ink)}.base-mini i{background:#fffaf0;border-color:#9d936c}.base-mini .occupied{background:#f7c34f;border-color:#a67523}.ball-kind{color:#6b715d;border-color:#d9cc9c}
 .field-frame{background:#e4f2df;border:1.5px solid #9ebaad;border-radius:20px}.field>svg{filter:none}.field-tip{color:#4b6d66;letter-spacing:.03em}
 .player-disc{background:#fffef8;color:#36566b;border:1.6px solid #648396;box-shadow:1px 2px 0 #7ca28a55}.player.active .player-disc{background:#ffe184;border:2px solid #986f2f;color:#4e482f;outline:3px solid #fffef8;box-shadow:0 0 0 5px #edc05b55,1px 3px 0 #70582633}.player.active:after{background:#d6eaff;color:#34546f;border:1px solid #607e95;border-radius:6px;line-height:15px;width:18px}.player.support{opacity:.78}.player.team-open .player-disc{background:#dbedff;border-color:#6991ad}.player.done .player-disc{box-shadow:0 0 0 3px #3f9b6c66}.player.dragging .player-disc{box-shadow:2px 5px 0 #557c6355}
-.target:before{background:#ffffffb3;border:1.6px dashed #4b7870}.target span{color:#365950;font-weight:750;text-shadow:0 0 3px #f5fbec,0 1px 2px #fff}.target.ball-target:before{background:#fff6d0;border-color:#a27532}.target.ball-target span{color:#705025}.target.special:before{border-color:#39735d}.target.selected:before,.target.near:before{background:#ceeacc;border:2px solid #276549;box-shadow:0 0 0 3px #fff9}.field.throwing .target:before{border-color:#3e79a8;background:#e7f4ffb3}.field.throwing .target.selected:before{background:#cee5fc;border-color:#336797}.runner{background:#ffdb83;border-color:#aa7730;color:#634316;box-shadow:1px 2px 0 #7b8e7355}.baseball{background:#fffdf6;border-color:#a86d4c;box-shadow:none}
+.target:before{background:#ffffffb3;border:1.6px dashed #4b7870}.target span{color:#365950;font-weight:750;text-shadow:0 0 3px #f5fbec,0 1px 2px #fff}.target.ball-target:before{background:#fff6d0;border-color:#a27532}.target.ball-target span{color:#705025}.target.special:before{border-color:#39735d}.target.selected:before,.target.near:before{background:#ceeacc;border:2px solid #276549;box-shadow:0 0 0 3px #fff9}.field.throwing .target:before{border-color:#3e79a8;background:#e7f4ffb3}.field.throwing .target.selected:before{background:#cee5fc;border-color:#336797}.runner{background:#ffdb83;border-color:#aa7730;color:#634316;box-shadow:0 0 0 1px #fff6d8,1px 2px 0 #7b8e7355;z-index:25}.baseball{background:#fffdf6;border-color:#a86d4c;box-shadow:none}
 .ball-shadow{position:absolute;width:13px;height:6px;border-radius:50%;background:#294530;filter:blur(1px);transform:translate(-50%,-30%);z-index:7;pointer-events:none}
 .legend-line{border-color:#338661}.legend-line.pass{border-color:#397ebe}.legend-dot{background:#e1aa41}.field-instruction{background:var(--paper);color:var(--soft);border-color:#d7e4dd}.field-instruction .num{color:#315474;background:var(--sky);border:1px solid #a5c0d4;border-radius:7px}
 .control-card{background:var(--paper)}.position-badge{background:var(--sky);color:#335a77;border:1.5px solid #7192a8;border-radius:12px;box-shadow:1px 2px 0 #d0e1ed}.focus-head .label{color:var(--muted)}.focus-head h3{color:var(--ink)}.m-role-open span{color:var(--blue)}
@@ -279,6 +279,16 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
 @media(max-width:800px),(max-height:520px) and (pointer:coarse){
  .m-result-tabs button{padding-inline:6px}
 }
+
+.field.replaying .player.active:after{display:none}
+/* Marker sizes follow the smaller board, while the controls keep their touch targets. */
+@media(max-width:800px),(max-height:520px) and (pointer:coarse){
+ .field .player-disc{width:var(--fielder-disc,27px);height:var(--fielder-disc,27px);font-size:var(--fielder-type,10px)}
+ .field .player.active .player-disc{width:calc(var(--fielder-disc,27px) + 4px);height:calc(var(--fielder-disc,27px) + 4px);font-size:calc(var(--fielder-type,10px) + 1px)}
+ .field .runner,.field .intro-runner{width:var(--runner-disc,15px);height:var(--runner-disc,15px);font-size:var(--runner-type,8px);border-width:1.5px}
+}
+.baseball[data-holder]{z-index:36;width:11px;height:11px;transform:translate(calc(-50% + var(--glove-x,12px)),calc(-50% + 7px));box-shadow:0 0 0 1px #fff9,0 1px 3px #61462d4d}
+.baseball[data-holder][data-hand="left"]{--glove-x:-12px}
 
 /* Answering shows positions without marking running destinations. */
 .field.targeting #incomingPath,.field.targeting #movePaths,.field.targeting #passPaths{display:none}
@@ -549,6 +559,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   const ORDER = ['P','C','1B','2B','3B','SS','LF','CF','RF'];
   const START = {P:[360,370],C:[360,560],'1B':[534,315],'2B':[451,259],'3B':[186,315],SS:[269,259],LF:[195,125],CF:[360,80],RF:[525,125]};
   const BASES = {FIRST:{label:'一垒',xy:[525,350]},SECOND:{label:'二垒',xy:[360,195]},THIRD:{label:'三垒',xy:[195,350]},HOME:{label:'本垒',xy:[360,520]}};
+  const RUNNER_LABEL={HOME:'打者',FIRST:'原一垒跑者',SECOND:'原二垒跑者',THIRD:'原三垒跑者'};
   const BASE_TEXT = ['无人上垒','一垒有人','二垒有人','一、二垒有人','三垒有人','一、三垒有人','二、三垒有人','满垒'];
   const CATS = {ground:'内野滚地',infieldin:'前趋守本垒',fly:'外野高飞',single:'外野安打',gap:'深远球截传',bunt:'短打补位',steal:'盗垒防守',wild:'暴投补本垒',line:'平飞接杀',force:'封杀关系变化',popup:'内野高飞',pickoff:'牵制球',error:'失误处理'};
   const ACT = {
@@ -593,11 +604,23 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     if(s.roles[pos])return;
     zone(s,key,label,extend(from,to,110));role(s,pos,key,'BACKUP',null,why||'在传球方向的延长线上、接球员后方留出距离，准备处理过高、过偏或漏接的球。');
   }
+  function outfieldFenceY(x){
+    // Same quadratic curve as the outfield wall. Mirror the right half.
+    const offset=Math.max(0,Math.min(x,720-x)-41);
+    const t=(Math.sqrt(36+4*313*offset)-6)/(2*313);
+    return 212-386*t+192*t*t;
+  }
   function ofBackup(s,main){
     const pos=main==='CF'?'LF':'CF';
     const [x,y]=extend(BASES.HOME.xy,s.ball,72);
     const side=START[pos][0]<s.ball[0]?-1:1;
-    const z=zone(s,'BACK_BALL','来球侧后方',[Math.max(40,Math.min(680,x+side*28)),y]);
+    const inside=x=>Math.max(41,Math.min(679,x));
+    const clearance=28;
+    let supportX=inside(x+side*28);
+    // Near the wall, back the play up from the adjacent lane.
+    if(y<outfieldFenceY(supportX)+clearance)supportX=inside(supportX+side*64);
+    const supportY=Math.max(y,outfieldFenceY(supportX)+clearance);
+    const z=zone(s,'BACK_BALL','来球侧后方',[supportX,supportY]);
     role(s,pos,z,'BACKUP',null,`${POS[main]}已经呼喊并负责主接。${POS[pos]}向来球的侧后方移动，防止球漏过；不要与主接球员争抢。`);
   }
   function backupThird(s,from){
@@ -623,17 +646,23 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     const dp=outs<2 && !!(mask&1), middle=main==='2B'||main==='P'||main==='1B'?'SS':'2B', first=main==='1B'?'P':'1B';
     const alt=outs===2 && !!(mask&1);
     const homeFollow=main==='1B'&&outs===1&&mask===4;
-    const stepThird=main==='3B'&&outs===2&&(mask&3)===3;
-    const homeForce=main==='P'&&mask===7;
+    const thirdForce=(mask&3)===3;
+    const stepThird=main==='3B'&&thirdForce;
+    const homeForce=mask===7;
     const s=make(`g-${main}-${outs}-${mask}`,'ground',outs,mask,main,hitXY[main],`${POS[main]}正面滚地球`,
-      `球是界内滚地，由${POS[main]}处理。${main==='1B'?'一垒手已离垒接球，无法自行回踩一垒。':''}${homeFollow?'三垒跑者启动较晚，球先到一垒后，他仍可能冲本垒。':homeForce?'三垒跑者启动较晚，本垒有出局机会。':dp?'球速与跑者速度允许双杀。':alt?'二垒与一垒都有同样稳妥的出局机会；任选其一结束半局。':'一垒是本题最稳妥的出局点，其他垒没有更好的机会。'}`,
+      `球是界内滚地，由${POS[main]}处理。${main==='1B'?'一垒手已离垒接球，无法自行回踩一垒。':''}${homeFollow?'三垒跑者启动较晚，球先到一垒后，他仍可能冲本垒。':homeForce?'三垒跑者启动较晚，其他被迫推进的跑者也尚未到垒。':mask&1?'打者和被迫推进的跑者还没到目标垒。':'打者还没到一垒。'}`,
       homeFollow?'中局领先，三垒跑者可能停住，也可能继续冲本垒。':dp?'中局领先，内野正常深度。':'非必须阻止失分的局面。');
     s.stepThird=stepThird;
     s.homeForce=homeForce;
     const target=dp?'SECOND':'FIRST';
     role(s,main,'BALL','FIELD_THROW',target,dp?'先控制滚地球，再传二垒开启双杀；先传一垒会改变后续的封杀关系。':outs===2?'已经两出局，稳妥完成任意第三出局即可；本题不需要继续双杀。':'控制球后优先传一垒，完成打者出局。',alt?[{move:'BALL',action:'FIELD_THROW',target:'SECOND',label:'直接封杀二垒同样可以结束半局'}]:[]);
     receive(s,first,'FIRST','FORCE',`${POS[first]}补住一垒，准备接回传后持球触垒；球还没传来时保持接应。`);
-    if((mask&4)&&main!=='3B')receive(s,'3B','THIRD','COVER','三垒有跑者，三垒手不离开垒包；球还没往这边来，守好三垒就行。');
+    if((thirdForce||mask&4)&&main!=='3B')
+      receive(s,'3B','THIRD','COVER','三垒手守住三垒。球若传来，再结合跑者和封杀关系处理。');
+    if(main==='3B'&&thirdForce)
+      backup(s,'SS','BACK_THIRD',s.ball,BASES.THIRD.xy,'三垒侧后方','三垒手正接球，游击从内侧靠三垒，先在侧后方接应。');
+    if(thirdForce&&main!=='3B')
+      backup(s,'LF','BACK_THIRD',s.ball,BASES.THIRD.xy,'三垒传球后方');
     if(dp){
       role(s,middle,'SECOND','PIVOT','FIRST',`一垒跑者被迫进二垒，先持球触二垒，再传一垒。${outs===1?'第一封是第二出局，转传争取第三出局。':'完成两次出局。'}`);
       transfer(s,'BALL','SECOND',main,middle,`${main} 传二垒，由 ${middle} 持球踩垒`);
@@ -657,17 +686,22 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     backup(s,'RF','BACK_FIRST',dp?BASES.SECOND.xy:s.ball,BASES.FIRST.xy,'一垒传球后方');
     if(homeForce&&outs<2)zone(s,'BACK_FIRST_FROM_HOME','一垒外野侧后方',
       extend(BASES.HOME.xy,BASES.FIRST.xy,110));
+    if(thirdForce&&outs<2)zone(s,'BACK_FIRST_FROM_THIRD','一垒界线后方',
+      extend(BASES.THIRD.xy,BASES.FIRST.xy,110));
     s.runnerRoutes.push({from:'HOME',to:'FIRST',lead:homeForce&&outs<2 ? .38 : undefined,label:'打者跑向一垒'});
     if(homeFollow)s.runnerRoutes.push({from:'THIRD',to:'HOME',lead:.42,label:'三垒跑者启动较晚'});
     if(mask&1)s.runnerRoutes.push({from:'FIRST',to:'SECOND',label:'一垒跑者被迫推进'});
     s.rule='force'; add(s);
   }
   // 2. Infield-in situations explicitly specify the score and a viable home play.
+  const infieldInStart={'1B':[510,353],'2B':[446,316],SS:[274,316],'3B':[210,350]};
+  const infieldInBall={P:hitXY.P,SS:[288,337],'2B':[434,337],'3B':[219,369]};
   for(let outs=0;outs<2;outs++)for(const mask of [4,5,6,7])for(const main of ['P','SS','2B','3B']){
     const force=mask===7;
-    const s=make(`in-${main}-${outs}-${mask}`,'infieldin',outs,mask,main,hitXY[main],`前趋守备 · 本垒阻杀`,
+    const s=make(`in-${main}-${outs}-${mask}`,'infieldin',outs,mask,main,infieldInBall[main],`前趋守备 · 本垒阻杀`,
       `${POS[main]}接到正面滚地球，三垒跑者已经冲本垒；回传本垒有明确出局机会。`,
       '末局平分，必须阻止三垒跑者得分；教练已要求前趋并优先处理本垒。本题只判断第一个出局。');
+    s.startOverrides=infieldInStart;
     role(s,main,'BALL','FIELD_THROW','HOME','本题明确要求守住本垒且有出局机会；先控制球，再准确传给捕手。');
     receive(s,'C','HOME',force?'FORCE':'TAG',force?'满垒时三垒跑者被迫进本垒，且后方跑者尚未出局；捕手持球触本垒即可。':'这不是本垒封杀局面；捕手接到球后需要触及跑者，只踩本垒不够。');
     if(main!=='P')backup(s,'P','BACK_HOME',s.ball,BASES.HOME.xy,'本垒传球后方');
@@ -682,9 +716,9 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   for(let outs=0;outs<3;outs++)for(let mask=0;mask<8;mask++)for(const main of ['LF','CF','RF']){
     const target=outs===2?null:(mask&4)?'HOME':(mask&2)?'THIRD':null;
     const s=make(`fly-${main}-${outs}-${mask}`,'fly',outs,mask,main,ofXY[main],`${POS[main]}高飞球`,
-      `球尚未落地，${POS[main]}已经呼喊主接，能正常接杀。${outs===2?'接住就是第三出局。':target?`${target==='HOME'?'三':'二'}垒跑者将在球被触及后正确触垒，尝试进${BASES[target].label}。`:'现有跑者均不尝试推进，本题不要求接杀后的回传。'}`,
-      target?'本题对推进跑者有阻杀机会；默认用单截传；如果能快而准地直达目标垒，也可直接回传。':'先保证接杀；相邻外野手保留漏接备份，不能提前停止守备。');s.kind='fly';
-    role(s,main,'BALL',target?'CATCH_THROW':'CATCH',target?'CUT':null,outs===2?'接杀即为第三出局，半局结束，不再追加传球或触垒阻杀。':target?'先完成空中接杀，再通过本题截传线路处理触垒推进跑者。':'本题没有跑者推进，先完成接杀并控制球即可。');
+      `球尚未落地，${POS[main]}已经呼喊主接，能正常接杀。${outs===2?'接住就是第三出局。':target?`${target==='HOME'?'三':'二'}垒跑者踩着原垒等外野手碰球，再看有没有机会跑向${BASES[target].label}。`:'现有跑者均不尝试推进，本题不要求接杀后的回传。'}`,
+      target?'跑者可能触垒推进，也可能停在原垒。能赶上就处理推进，跑者停稳就把球控住。':'先保证接杀；相邻外野手保留漏接备份，不能提前停止守备。');s.kind='fly';
+    role(s,main,'BALL',target?'CATCH_THROW':'CATCH',target?'CUT':null,outs===2?'接杀即为第三出局，半局结束，不再追加传球或触垒阻杀。':target?'先接住飞球。跑者触垒后起跑、打截回传能赶上时，传给已到位的打截手。':'本题没有跑者推进，先完成接杀并控制球即可。');
     ofBackup(s,main);
     if(target){
       const relay=target==='HOME'?'1B':'SS', receiver=target==='HOME'?'C':'3B';
@@ -695,7 +729,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
       else backup(s,'P','BACK_TARGET',s.zones.CUT.xy,BASES[target].xy,`${BASES[target].label}传球后方`);
       transfer(s,'BALL','CUT',main,relay,`${main} 接杀后传截传手 ${relay}`);
       transfer(s,'CUT',target,relay,receiver,`${relay} 转传${BASES[target].label}，${receiver} 准备触杀`);
-      s.runnerRoutes=[{from:target==='HOME'?'THIRD':'SECOND',to:target,label:'接杀后触垒推进'}];
+      s.runnerRoutes=[{from:target==='HOME'?'THIRD':'SECOND',to:target,awaitTagUp:true,label:'接球后可能触垒推进'}];
       s.notes.push(`${relay} 接力传给 ${receiver}，投手补到目标垒后方防漏球。`);
     }
     s.rule='catch';add(s);
@@ -706,6 +740,12 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     relay:'跑者继续冲本垒，且仍来得及抓人。第一打截手直传太远或没站稳时，传给到位的第二打截手，再由他转给捕手。',
     direct:'跑者继续冲本垒。第一打截手站稳后能快而准地把球送到捕手手上，并赶在跑者前面，就直接传本垒。',
     hold:'跑者停在三垒，打者也留在一垒。第一打截手接球后持球，看住两名跑者。'
+  };
+  const CUTOFF_LATE={
+    relay:'前面的跑者还没到本垒，两段传球仍能赶上时，再接力传给捕手触杀。',
+    direct:'前面的跑者继续冲本垒，第一打截手能直接把球送到捕手，且捕手来得及触杀时，可以直传本垒。',
+    third:runner=>`本垒来不及触杀，${runner}还可能从二垒抢三垒。第一打截手直接传三垒，三垒手接稳球，限制跑者继续推进。`,
+    hold:runner=>`本垒来不及触杀，${runner}已经停在二垒。第一打截手接稳后持球，盯住跑者。`
   };
   for(const deep of [false,true])for(let outs=0;outs<3;outs++)for(let mask=0;mask<8;mask++)for(const main of ['LF','CF','RF']){
     let target,runner,description,receiverAction;
@@ -718,19 +758,27 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     const final=target==='HOME'?'C':target==='THIRD'?'3B':outer==='SS'?'2B':'SS';
     const double=deep&&target==='HOME';
     const cutoffRead=double&&mask===2&&outs<2?CUTOFF_READ:null;
+    const cutoffLate=double&&!cutoffRead?{lead:runner,trailing:mask&1&&runner!=='FIRST'?'FIRST':'HOME'}:null;
+    const shallowThird=!deep&&target==='HOME'&&(mask&1);
     if(cutoffRead)description='原二垒跑者刚到三垒，是否继续冲本垒还没确定；打者已停在一垒。';
+    if(cutoffLate)description+=cutoffLate.trailing==='HOME'?'打者跑者已经到二垒。':'原一垒跑者已经到二垒，打者已到一垒。';
     const relay=double?outer:target==='HOME'?'1B':target==='THIRD'?'SS':outer;
     const s=make(`${deep?'gap':'hit'}-${main}-${outs}-${mask}`,deep?'gap':'single',outs,mask,main,deep?deepXY[main]:ofXY[main],`${POS[main]}${deep?'深远落地球':'前方落地安打'}`,
       `球已落地，不能接杀，由${POS[main]}主处理。${description}`,
       double?'深远球的外野手追到球后还没稳住脚，来不及直接长传本垒。采用接力回传。':'根据跑者推进和传球距离选择回传路线。');
     s.kind=deep?'deep':'ground';
     if(cutoffRead)s.cutoffRead=cutoffRead;
+    if(cutoffLate)s.cutoffLate=cutoffLate;
     zone(s,'CUT',`${double?'第一截传':'截传位'} · ${relay}`,point(s.ball,BASES[target].xy,double?.36:.48));
     if(double)zone(s,'CUT2','第二截传 · 1B',point(s.ball,BASES.HOME.xy,.70));
     role(s,main,'BALL','FIELD_THROW','CUT','先控制落地球。接力可以缩短每一段的传球距离，球能到得更稳。');
-    role(s,relay,'CUT','FIELD_THROW',double?'CUT2':target,cutoffRead?.relay||`站到来球和${BASES[target].label}之间，接到球后${double?'传给第二截传手 1B':'转传目标垒'}。具体截传人选是本题球队约定。`);
+    role(s,relay,'CUT','FIELD_THROW',double?'CUT2':target,cutoffRead?.relay||(cutoffLate?CUTOFF_LATE.relay:'')||`站到来球和${BASES[target].label}之间，接到球后${double?'传给第二截传手 1B':'转传目标垒'}。具体截传人选是本题球队约定。`);
     if(double)role(s,'1B','CUT2','FIELD_THROW','HOME','本题采用双截传。接第一截传手回传，再把球送给本垒捕手。');
     receive(s,final,target,receiverAction,receiverAction==='TAG'?`本题要处理的是${target==='SECOND'?'打者尝试多进一垒':target==='THIRD'?'原一垒跑者额外冲三垒':'非被迫进本垒的跑者'}，接到球后需要触杀。`:'没有立即的出局机会；先守住二垒，接应回传并限制继续推进，不凭空作封杀。');
+    if(cutoffLate||shallowThird){
+      receive(s,'3B','THIRD','COVER','三垒手守住三垒，观察现在在二垒的跑者会不会继续进垒。');
+      zone(s,'BACK_THIRD','三垒后面补位',extend(s.zones.CUT.xy,BASES.THIRD.xy,110));
+    }
     ofBackup(s,main);
     if(target!=='SECOND'){
       const from=double?s.zones.CUT2.xy:s.zones.CUT.xy;
@@ -742,7 +790,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     else transfer(s,'CUT',target,relay,final,`${relay} 转传${BASES[target].label}，${final} ${receiverAction==='TAG'?'准备触杀':'守垒控球'}`);
     s.notes.push(`本题传球配合：${main} → ${relay}${double?' → 1B':''} → ${final}（${BASES[target].label}）。`);
     if(mask||deep)s.runnerRoutes=[{from:runner,to:target,lead:cutoffRead?0:undefined,label:'题设中的跑者推进'}];
-    if(target!=='SECOND'||!deep)s.runnerRoutes.push({from:'HOME',to:'FIRST',lead:1});
+    if(target!=='SECOND'||!deep)s.runnerRoutes.push({from:'HOME',to:cutoffLate?.trailing==='HOME'?'SECOND':'FIRST',lead:1});
     if((mask&1)&&runner!=='FIRST')s.runnerRoutes.push({from:'FIRST',to:'SECOND',lead:1});
     if((mask&4)&&runner!=='THIRD')s.runnerRoutes.push({from:'THIRD',to:'HOME',lead:1});
     add(s);
@@ -751,22 +799,37 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   for(let outs=0;outs<3;outs++)for(let mask=0;mask<8;mask++)for(const main of ['P','C','3B','1B']){
     const xy={P:[365,441],C:[350,481],'3B':[267,434],'1B':[454,430]}[main];
     const first=main==='1B'?'2B':'1B';
-    const buntSecond=mask===1&&(main==='1B'||main==='P');
+    const buntSecond=!!(mask&1);
+    const buntThird=(mask&3)===3,buntHomeForce=mask===7;
+    const buntRead=main==='P'&&mask===5;
+    const middle=main==='P'||main==='1B'?'SS':'2B';
+    const third=main==='3B'?'SS':'3B',home=main==='C'?'P':'C';
     const s=make(`bunt-${main}-${outs}-${mask}`,'bunt',outs,mask,main,xy,`${POS[main]}处理短打`,
       `界内短打已经落地，${POS[main]}呼喊并前冲主处理。${main==='1B'?'一垒手离开垒包，由二垒手补一垒。':'一垒手没有前冲，保留在一垒接应。'}${outs===2?'这是两出局后的突袭短打，不是牺牲短打。':''}`,
-      buntSecond?'触击偏硬，防守有时间处理刚启动的一垒跑者。':'其他垒没有稳妥出局机会，先取打者出局。');
+      buntRead?'短打很快滚到投手身前。一垒跑者刚往二垒跑，三垒跑者刚往本垒起跑。':buntSecond?'触击球弹得偏硬，被迫推进的跑者尚未到垒。':'打者还没到一垒。');
     s.buntSecond=buntSecond;
-    role(s,main,'BALL','FIELD_THROW','FIRST',buntSecond?'球到手后可以稳传一垒。若二垒队友已到、球赶得上跑者，也可以先拿领跑者出局。':'控球后传一垒，先拿最稳的出局。');
+    s.buntRead=buntRead;
+    role(s,main,'BALL','FIELD_THROW','FIRST',buntRead?'打者还没到一垒，来得及传给一垒手踩垒封杀。二垒或本垒的机会不够稳时，先拿这个出局。':buntSecond?'球到手后可以稳传一垒。若二垒队友已到、球赶得上跑者，也可以先拿领跑者出局。':'控球后传一垒，先拿最稳的出局。');
     receive(s,first,'FIRST','FORCE',main==='1B'?'一垒手已前冲，本题约定由二垒手补一垒。到位后接球，持球触垒。':'保持一垒接应，接到短打处理者的回传后持球触垒。');
-    if(main==='3B'&&(mask&6))receive(s,'SS','THIRD','COVER','三垒手前冲后，本题约定游击手补三垒，防止后续多进垒。没有收到球时仅守垒接应。');
-    if(main==='1B'||buntSecond)receive(s,'SS','SECOND','COVER',
-      buntSecond?'游击手补二垒。传一垒时留在二垒接应；球传来时，先拿稳球踩垒。':'二垒手去补一垒，游击手接管二垒接应。');
+    if(buntThird||mask&4)
+      receive(s,third,'THIRD','COVER',main==='3B'?'三垒手前冲，游击补三垒。':'三垒手留在三垒，看住跑者并准备接应。');
+    if(buntRead||buntHomeForce||main==='C'&&(mask&4))
+      receive(s,home,'HOME','COVER',main==='C'?'捕手离开本垒接球，投手来补本垒。':'留在本垒，看三垒跑者是否继续冲。');
+    if(main==='1B'||buntSecond)
+      receive(s,middle,'SECOND','COVER',`${POS[middle]}补二垒。球如果先到二垒，接稳踩垒。`);
     if(buntSecond){
       backup(s,'CF','BACK_SECOND',s.ball,BASES.SECOND.xy,'二垒传球后方');
-      s.runnerRoutes=[{from:'HOME',to:'FIRST',lead:.27},{from:'FIRST',to:'SECOND',lead:.30}];
+      s.runnerRoutes=[{from:'HOME',to:'FIRST',lead:.34},{from:'FIRST',to:'SECOND',lead:.29}];
     }
-    if(main==='C'&&(mask&4))receive(s,'P','HOME','COVER','捕手离开本垒处理短打，三垒又有跑者；投手先补住本垒，准备应对可能的回传。');
-    if((mask&4)&&main!=='3B')receive(s,'3B','THIRD','COVER','三垒有跑者，三垒手留在垒包上；这球不是往三垒处理，守好三垒就是他要做的事。');
+    if(buntThird){
+      backup(s,'LF','BACK_THIRD',s.ball,BASES.THIRD.xy,'三垒传球后方');
+      s.runnerRoutes.push({from:'SECOND',to:'THIRD',lead:.33});
+    }
+    if(buntRead||buntHomeForce)s.runnerRoutes.push({from:'THIRD',to:'HOME',lead:.27});
+    if(buntHomeForce&&outs<2)zone(s,'BACK_FIRST_FROM_HOME','一垒外野侧后方',
+      extend(BASES.HOME.xy,BASES.FIRST.xy,110));
+    if(buntThird&&outs<2)zone(s,'BACK_FIRST_FROM_THIRD','一垒界线后方',
+      extend(BASES.THIRD.xy,BASES.FIRST.xy,110));
     if(buntSecond){
       zone(s,'BACK_FIRST','一垒外野侧后方',[589,311]);
       role(s,'RF','BACK_FIRST','BACKUP',null,'向一垒外野侧靠拢，跟着球路调位，准备处理直传或从二垒转来的偏球。');
@@ -779,23 +842,23 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     const second=def.to==='SECOND';
     const s=make(`steal-${def.cover}-${outs}-${mask}`,'steal',outs,mask,'C',START.C,`${second?'一垒盗二垒':'二垒盗三垒'}`,
       `${second?'一':'二'}垒跑者盗向${BASES[def.to].label}，捕手正常接住投球，打者没有击球。${mask===5?'三垒跑者明确留在三垒，不启动。':''}`,
-      `教练已下达阻杀指令，本题由 ${def.cover} 补${BASES[def.to].label}；目标垒原本无人。`);s.kind='pitch';s.origin=copyXY(START.P);
-    role(s,'C','BALL','FIELD_THROW',def.to,'先接稳投球，再快速而准确地传目标垒；本题已明确允许并要求阻杀。');
+      `目标垒原本无人，${POS[def.cover]} 正往目标垒移动。`);s.kind='pitch';s.origin=copyXY(START.P);
+    role(s,'C','BALL','FIELD_THROW',def.to,'接球时跑者还没到垒，队友也已经到位，就快速传球争取触杀。');
     receive(s,def.cover,def.to,'TAG','盗垒时打者并未形成迫使跑者推进的击球；接到球后必须触及跑者，不能仅踩垒。');
     backup(s,second?'CF':'LF','BACK_TARGET',s.ball,BASES[def.to].xy,`${BASES[def.to].label}传球后方`);
     transfer(s,'BALL',def.to,'C',def.cover,`C 传${BASES[def.to].label}，${def.cover} 接球触杀`);
     s.coverOnSteal=def.cover;
-    s.runnerRoutes=[{from:second?'FIRST':'SECOND',to:def.to,label:'盗垒跑者'}];s.rule='force';add(s);
+    s.runnerRoutes=[{from:second?'FIRST':'SECOND',to:def.to,label:'盗垒跑者'}];s.rule='tag';add(s);
   }
   // 8. Wild pitches: no batter becoming a runner and no home force.
   for(let outs=0;outs<3;outs++)for(const mask of [4,5,6,7])for(const side of ['L','R']){
     const s=make(`wild-${side}-${outs}-${mask}`,'wild',outs,mask,'C',[side==='L'?263:457,569],'暴投 · 投手补本垒',
       '投球越过捕手滚到后方，球仍在活球区；三垒跑者已经冲本垒，捕手必须离开本垒追球。',
-      '这不是第四坏球、也不是第三好球；打者仍留在打击区。回传本垒有触杀机会。');s.kind='pitch';s.origin=copyXY(START.P);
-    role(s,'C','BALL','FIELD_THROW','HOME','捕手追到活球并控制后，回传给补本垒的投手；不要持球追逐已接近本垒的跑者。');
+      '打者仍在打击区，其他垒的跑者留在原垒。');s.kind='pitch';s.origin=copyXY(START.P);
+    role(s,'C','BALL','FIELD_THROW','HOME','球还能赶在跑者前到本垒、投手也补到位时，捕手回传给投手争取触杀。');
     receive(s,'P','HOME','TAG','投手立即补本垒接应捕手。本题跑者不是被迫推进，接球后必须触杀，满垒也不例外。');
     transfer(s,'BALL','HOME','C','P','C 追球回传，P 补本垒并准备触杀');
-    s.runnerRoutes=[{from:'THIRD',to:'HOME',label:'三垒跑者冲本垒'}];s.rule='force';add(s);
+    s.runnerRoutes=[{from:'THIRD',to:'HOME',label:'三垒跑者冲本垒'}];s.rule='tag';add(s);
   }
   // 9. Catch a line drive with the runners holding their bases.
   for(let outs=0;outs<2;outs++)for(const mask of [1,3,5,7])for(const main of ['SS','2B','3B']){
@@ -842,8 +905,8 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   // 12a. Pitcher picks the runner off first, clean throw.
   for(let outs=0;outs<3;outs++)for(const mask of [1,3,5,7]){
     const s=held(`po1-${outs}-${mask}`,'pickoff',outs,mask,'P',copyXY(START.P),'投手牵制一垒',
-      '投手在投手丘上持球，一垒跑者离垒较远，尚未往二垒启动。',
-      '跑者离垒后没有立刻回垒；这次传球没有偏出。');
+      '投手在投手丘上持球，一垒跑者离垒较远，尚未往二垒启动，正在观察投手。',
+      '跑者还没有回垒；看到投手转身时可能立刻回扑。');
     s.origin=copyXY(START.P);s.introPath=[copyXY(s.ball),copyXY(s.ball)];
     role(s,'P','BALL','FIELD_THROW','FIRST','球在投手手里，跑者站在一垒外。转身把球直接送到一垒，让一垒手赶在跑者回垒前触到他。');
     receive(s,'1B','FIRST','TAG','跑者已经离垒，接球后必须触到跑者；站着踩垒不算出局。');
@@ -851,7 +914,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     receive(s,'3B','THIRD','COVER','三垒手回到三垒，牵制期间三垒不能空着。');
     backup(s,'RF','BACK_FIRST',s.ball,BASES.FIRST.xy,'一垒传球后方');
     transfer(s,'BALL','FIRST','P','1B','P 转身传一垒，1B 接球触杀');
-    s.runnerRoutes=[{from:'FIRST',to:'SECOND',lead:.42,label:'一垒跑者离垒'}];
+    s.runnerRoutes=[{from:'FIRST',to:'SECOND',lead:.18,label:'一垒跑者离垒'}];
     s.rule='tag';add(s);
   }
   // 12b. The pickoff throw at first sails into right field.
@@ -862,7 +925,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     s.hasError=true;s.kind='ground';delete s.startOverrides;s.origin=copyXY(START.P);s.introPath=[copyXY(START.P),copyXY(BASES.FIRST.xy),copyXY(s.ball)];
     s.continuation={sceneId:`po1-${outs}-${mask}`,by:'P',to:'FIRST',text:'同一球牵制一垒，假设投手传偏到右外野，比赛继续。'};
     zone(s,'CUT','打截位 · SS',point(s.ball,BASES.THIRD.xy,.55));
-    role(s,'RF','BALL','FIELD_THROW','CUT','球滚到右外野边线，右外野手是最近的人。捡起球后先送给中段的队友，不要直接扔向三垒。');
+    role(s,'RF','BALL','FIELD_THROW','CUT','右外野手捡到球后，直传距离过远时，先把球送给中段到位的队友。');
     role(s,'SS','CUT','FIELD_THROW','THIRD','站到右外野和三垒之间，接到右外野的球后转给三垒。');
     receive(s,'3B','THIRD','TAG','跑者绕向三垒，这不是被迫进垒；接到球后要触到跑者。');
     backup(s,'P','BACK_THIRD',s.zones.CUT.xy,BASES.THIRD.xy,'三垒传球后方',
@@ -874,13 +937,16 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     transfer(s,'BALL','CUT','RF','SS','RF 捡球传 SS');
     transfer(s,'CUT','THIRD','SS','3B','SS 转传三垒，3B 准备触杀');
     s.runnerRoutes=[...((mask&4)?[{from:'THIRD',to:'HOME',lead:1}]:[]),...((mask&2)?[{from:'SECOND',to:'HOME',lead:.5}]:[]),{from:'FIRST',to:'THIRD',label:'一垒跑者绕过二垒'}];
+    s.recoveryRunner='FIRST';
+    if(mask&2)zone(s,'BACK_HOME', '本垒传球后方',extend(s.ball,BASES.HOME.xy,85));
+    addFirstOverthrowRead(s);
     s.rule='tag';add(s);
   }
   // 12c. Catcher picks the runner off second.
   for(let outs=0;outs<3;outs++)for(const mask of [2,3,6,7]){
     const s=held(`po2-${outs}-${mask}`,'pickoff',outs,mask,'C',copyXY(START.C),'捕手牵制二垒',
       '捕手接到投球后仍然持球，二垒跑者离垒较远，尚未往三垒启动。',
-      '这是一次有准备的牵制，球路干净；跑者回垒不及。');
+      '跑者看到捕手准备出手可能回扑。');
     s.origin=copyXY(START.P);s.introPath=[copyXY(s.origin),copyXY(s.ball)];
     role(s,'C','BALL','FIELD_THROW','SECOND','捕手手里有球，二垒跑者离垒。直接传二垒，赶在跑者回垒前把球送到。');
     receive(s,'2B','SECOND','TAG','跑者离垒，接球后触到跑者才算；只踩二垒不够。');
@@ -889,14 +955,14 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     receive(s,'3B','THIRD','COVER','三垒手守住三垒，防止跑者借夹杀多进一个垒。');
     backup(s,'CF','BACK_SECOND',s.ball,BASES.SECOND.xy,'二垒传球后方');
     transfer(s,'BALL','SECOND','C','2B','C 转身传二垒，2B 接球触杀');
-    s.runnerRoutes=[{from:'SECOND',to:'THIRD',lead:.38,label:'二垒跑者离垒'}];
+    s.runnerRoutes=[{from:'SECOND',to:'THIRD',lead:.18,label:'二垒跑者离垒'}];
     s.rule='tag';add(s);
   }
   // 12d. Catcher picks the runner off third.
   for(let outs=0;outs<3;outs++)for(const mask of [4,5,6,7]){
     const s=held(`po3-${outs}-${mask}`,'pickoff',outs,mask,'C',copyXY(START.C),'捕手牵制三垒',
       '捕手接到投球后仍然持球，三垒跑者离垒较远，尚未往本垒启动。',
-      '这次传球球路干净；跑者不是在被迫进垒。');
+      '跑者可能快速回垒，也可能继续离垒。');
     s.origin=copyXY(START.P);s.introPath=[copyXY(s.origin),copyXY(s.ball)];
     role(s,'C','BALL','FIELD_THROW','THIRD','捕手手里有球，三垒跑者离垒。直接把球送到三垒，让三垒手在跑者回垒前触到他。');
     receive(s,'3B','THIRD','TAG','跑者离垒，接球后要触到跑者；踩垒本身不构成出局。');
@@ -905,7 +971,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     zone(s,'SS_NEAR_THIRD','三垒侧面接应',[166,332]);
     receive(s,'SS','SS_NEAR_THIRD','COVER','靠近三垒，从垒包的侧面接应。如果三垒手追进夹杀跑道，准备补上三垒。');
     transfer(s,'BALL','THIRD','C','3B','C 传三垒，3B 接球触杀');
-    s.runnerRoutes=[{from:'THIRD',to:'HOME',lead:.35,label:'三垒跑者离垒'}];
+    s.runnerRoutes=[{from:'THIRD',to:'HOME',lead:.18,label:'三垒跑者离垒'}];
     s.rule='tag';add(s);
   }
   // 12e. The pickoff throw at second gets past the bag into center field.
@@ -916,7 +982,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     s.hasError=true;s.kind='ground';delete s.startOverrides;s.origin=copyXY(START.C);s.introPath=[s.origin,copyXY(BASES.SECOND.xy),copyXY(s.ball)];
     s.continuation={sceneId:`po2-${outs}-${mask}`,by:'C',to:'SECOND',text:'同一球牵制二垒，假设捕手的球偏出到中外野，比赛继续。'};
     zone(s,'CUT','打截位 · SS',point(s.ball,BASES.HOME.xy,.52));
-    role(s,'CF','BALL','FIELD_THROW','CUT','球滚到中外野，中外野手最快到位。捡球后先送给中段的队友，不要隔那么远直接扔本垒。');
+    role(s,'CF','BALL','FIELD_THROW','CUT','中外野手追到球时，如果距离远而不能及时直传本垒，先送给已经到位的打截手。');
     role(s,'SS','CUT','FIELD_THROW','HOME','进入中外野到本垒的传球线上，接到球后转给本垒。');
     receive(s,'C','HOME','TAG','跑者绕回本垒，不是被迫得分；接到球后要触到跑者。');
     receive(s,'3B','THIRD','COVER','三垒手回到三垒，跑者若折返还有人守。');
@@ -925,12 +991,13 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     transfer(s,'BALL','CUT','CF','SS','CF 捡球传 SS');
     transfer(s,'CUT','HOME','SS','C','SS 转传本垒，C 准备触杀');
     s.runnerRoutes=[...((mask&4)?[{from:'THIRD',to:'HOME',lead:1}]:[]),{from:'SECOND',to:'HOME',label:'二垒跑者绕三垒冲本垒'}];
+    s.recoveryRunner='SECOND';
     s.rule='tag';add(s);
   }
   // 12f. A rundown between first and second after the pickoff.
   for(let outs=0;outs<3;outs++)for(const mask of [1,3,5,7]){
     const s=held(`run12-${outs}-${mask}`,'pickoff',outs,mask,'1B',point(BASES.FIRST.xy,BASES.SECOND.xy,.32),'一垒牵制 · 一二垒之间夹杀',
-      `一垒手持球追出一垒，原一垒跑者在一二垒之间转身朝二垒跑。${mask&2?'原二垒跑者仍留在二垒。':''}`,
+      `一垒手持球追出一垒，原一垒跑者在一二垒之间，刚转身朝二垒跑，也可能急停折返。${mask&2?'原二垒跑者仍留在二垒。':''}`,
       '跑者被夹在中间；本题只处理这一次夹杀，其他跑者不额外抢垒。');
     s.startOverrides.SS=[318,214];s.startOverrides['2B']=[416,196];
     s.origin=copyXY(START.P);s.introPath=[copyXY(START.P),copyXY(BASES.FIRST.xy),copyXY(s.ball)];
@@ -943,12 +1010,13 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     receive(s,'3B','THIRD','COVER','三垒手守住三垒，不参与这次夹杀。');
     transfer(s,'BALL','SECOND','1B','SS','1B 追到近处传二垒，SS 接球触杀');
     s.runnerRoutes=[{from:'FIRST',to:'SECOND',lead:.55,label:'被夹杀的跑者'}];
+    s.rundown={from:'FIRST',receiver:'P'};
     s.rule='tag';add(s);
   }
   // 12g. A rundown between second and third.
   for(let outs=0;outs<3;outs++)for(const mask of [2,3,6,7]){
     const s=held(`run23-${outs}-${mask}`,'pickoff',outs,mask,'2B',point(BASES.SECOND.xy,BASES.THIRD.xy,.28),'二垒牵制 · 二三垒之间夹杀',
-      `二垒手拿到球后离开二垒。原二垒跑者没有回垒，正往三垒跑。${mask&4?'原三垒跑者仍留在三垒。':''}`,
+      `二垒手拿到球后离开二垒。原二垒跑者刚转身朝三垒跑，也可能急停折返。${mask&4?'原三垒跑者仍留在三垒。':''}`,
       '跑者被夹在二垒和三垒之间；本题只处理这一次夹杀。');
     s.startOverrides.SS=[304,189];
     s.origin=copyXY(BASES.HOME.xy);s.introPath=[copyXY(BASES.HOME.xy),copyXY(BASES.SECOND.xy),copyXY(s.ball)];
@@ -959,12 +1027,18 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     receive(s,'C','HOME','COVER','捕手守住本垒，跑者若一路跑回来有人接应。');
     transfer(s,'BALL','THIRD','2B','3B','2B 追到近处传三垒，3B 接球触杀');
     s.runnerRoutes=[{from:'SECOND',to:'THIRD',lead:.55,label:'被夹杀的跑者'}];
+    s.rundown={from:'SECOND',receiver:'SS'};
     s.rule='tag';add(s);
+  }
+  function queueAtThird(s){
+    const [x,y]=BASES.THIRD.xy;
+    zone(s,'THIRD_QUEUE','三垒侧面轮转接应',[x+27,y-73]);
+    receive(s,'2B','THIRD_QUEUE','COVER','只有三垒有跑者。游击手先补三垒，二垒手到三垒内野侧等轮转，给跑者留出跑道。游击手离开接球位置时，再接替他。');
   }
   // 12h. A rundown between third and home.
   for(let outs=0;outs<3;outs++)for(const mask of [4,5,6,7]){
     const s=held(`run3h-${outs}-${mask}`,'pickoff',outs,mask,'3B',point(BASES.THIRD.xy,BASES.HOME.xy,.28),'三垒牵制 · 三本垒之间夹杀',
-      '三垒手持球离开三垒，跑者正朝本垒跑。',
+      '三垒手持球离开三垒，跑者正朝本垒跑，也可能急停折返。',
       '跑者被夹在三垒和本垒之间；本题只处理这一次夹杀。');
     s.startOverrides.SS=[239,310];
     s.origin=copyXY(BASES.HOME.xy);s.introPath=[copyXY(BASES.HOME.xy),copyXY(BASES.THIRD.xy),copyXY(s.ball)];
@@ -972,9 +1046,11 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     receive(s,'C','HOME','TAG','跑者正朝本垒跑，接球后要迎上去触到跑者。');
     receive(s,'SS','THIRD','COVER','三垒手离开后三垒空着，游击手先补进三垒。');
     backup(s,'P','BACK_HOME',s.ball,BASES.HOME.xy,'本垒传球后方');
-    receive(s,'2B','SECOND','COVER','二垒手守住二垒，防止其他跑者借机推进。');
+    if(mask===4)queueAtThird(s);
+    else receive(s,'2B','SECOND','COVER','还有别的跑者，二垒手先守住二垒，防止他们趁夹杀推进。');
     transfer(s,'BALL','HOME','3B','C','3B 追到近处传本垒，C 接球触杀');
     s.runnerRoutes=[{from:'THIRD',to:'HOME',lead:.55,label:'被夹杀的跑者'}];
+    s.rundown={from:'THIRD',receiver:'SS'};
     s.rule='tag';add(s);
   }
   // 12i. The runner breaks for home the moment the pickoff starts.
@@ -996,7 +1072,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   // 12j. The runner stops halfway; third baseman starts the chase home.
   for(let outs=0;outs<3;outs++)for(const mask of [4,5,6,7]){
     const s=held(`po3r-${outs}-${mask}`,'pickoff',outs,mask,'3B',point(BASES.THIRD.xy,BASES.HOME.xy,.34),'三垒牵制 · 跑者停在三本垒之间',
-      '三垒手接到牵制球后追出三垒，跑者停在本垒和三垒之间。',
+      '三垒手接到牵制球后追出三垒，跑者停在本垒和三垒之间，可能继续冲，也可能折返。',
       '跑者被夹在中间；本题只处理这一次夹杀。');
     s.startOverrides.SS=[239,310];
     s.origin=copyXY(BASES.HOME.xy);s.introPath=[copyXY(BASES.HOME.xy),copyXY(BASES.THIRD.xy),copyXY(s.ball)];
@@ -1005,8 +1081,10 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     backup(s,'P','BACK_HOME',s.ball,BASES.HOME.xy,'本垒传球后方');
     receive(s,'SS','THIRD','COVER','三垒手持球离开后，游击手补住三垒，接应跑者折返时的下一传。');
     backup(s,'LF','BACK_THIRD',BASES.HOME.xy,BASES.THIRD.xy,'三垒接应员后方');
+    if(mask===4)queueAtThird(s);
     transfer(s,'BALL','HOME','3B','C','3B 逼近后传本垒，C 接球触杀');
     s.runnerRoutes=[{from:'THIRD',to:'HOME',lead:.6,label:'被夹杀的跑者'}];
+    s.rundown={from:'THIRD',receiver:'SS'};
     s.rule='tag';add(s);
   }
   // A recovery starts where the last bad throw stopped. Use occupied bases
@@ -1018,7 +1096,6 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     THIRD:{label:'左外野边线',retriever:'LF',relays:['SS','2B']}
   };
   const BAG_ROLE={FIRST:'1B',SECOND:'2B',THIRD:'3B',HOME:'C'};
-  const RUNNER_LABEL={HOME:'打者',FIRST:'原一垒跑者',SECOND:'原二垒跑者',THIRD:'原三垒跑者'};
   function leadRunner(mask){return mask&4?'THIRD':mask&2?'SECOND':mask&1?'FIRST':'HOME';}
   function recoveryTarget(runner){return runner==='HOME'?'SECOND':runner==='FIRST'?'THIRD':'HOME';}
   function advancingText(runner){
@@ -1034,7 +1111,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
       transfer(s,'BALL',dest,s.main,receiver,`${s.main} 捡稳球后传${BASES[dest].label}`);
     }else{
       zone(s,'CUT',`截传位 · ${relay}`,point(s.ball,BASES[dest].xy,.45));
-      role(s,s.main,'BALL','FIELD_THROW','CUT','先拿稳活球，近距离送给打截队友。');
+      role(s,s.main,'BALL','FIELD_THROW','CUT','先拿稳活球。直传距离远时，送给已经到位的打截队友。');
       role(s,relay,'CUT','FIELD_THROW',dest,`在来球和${BASES[dest].label}之间接力转传。`);
       transfer(s,'BALL','CUT',s.main,relay,`${s.main} 捡球传 ${relay}`);
       transfer(s,'CUT',dest,relay,receiver,`${relay} 转送${BASES[dest].label}，${receiver} 准备${force?'踩垒封杀':'触杀'}`);
@@ -1059,12 +1136,66 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     }else if(!grounded&&runner==='SECOND'&&(s.mask&4)){
       s.runnerRoutes.push({from:'THIRD',to:'HOME',lead:1});
     }
+    if(!grounded&&runner==='FIRST'&&(s.mask&2)){
+      if(!s.roles.C)receive(s,'C','HOME','COVER','在本垒接应，观察已经绕过三垒的跑者。');
+      if(s.roles.P)zone(s,'BACK_HOME','本垒传球后方',extend(s.ball,BASES.HOME.xy,85));
+    }
     if(grounded&&runner!=='HOME'){
       s.runnerRoutes.push({from:'HOME',to:'FIRST',lead:1});
       if((s.mask&1)&&runner!=='FIRST')s.runnerRoutes.push({from:'FIRST',to:'SECOND',lead:1});
       if((s.mask&2)&&runner!=='SECOND')s.runnerRoutes.push({from:'SECOND',to:'THIRD',lead:1});
     }
     s.rule=force?'force':'tag';
+  }
+  function addFirstOverthrowRead(s){
+    const first=s.chain[0],last=s.chain.at(-1),lead=s.recoveryRunner;
+    if(first.to!=='CUT'||lead==='HOME')return;
+    const home=last.to==='THIRD',bag=home?'HOME':'THIRD',receiver=home?'C':'3B';
+    const coverThird=!home&&lead==='THIRD'&&!(s.mask&2);
+    const ahead=s.runnerRoutes.find(r=>r.from==='SECOND'&&r.to==='HOME'&&r.lead!==1);
+    const runner=home?(ahead?.from||lead):lead==='SECOND'||s.mask&2?'SECOND':s.mask&1?'FIRST':'HOME';
+    const lastAction=s.roles[last.toPos].action;
+    const action=coverThird?'COVER':!home&&s.recoveryOnBattedBall&&(s.mask&3)===3?'FORCE':'TAG';
+    const changeRoute=(from,update)=>s.runnerRoutes.map(r=>r.from===from?{...r,...update}:r);
+    let referenceRoutes,altRoutes,note,finishText;
+    if(home){
+      if(!ahead)s.desc+='跑者到三垒后可能停住，也可能继续冲本垒。';
+      altRoutes=changeRoute(runner,{to:'HOME',lead:.94,resume:true});
+      if(ahead)altRoutes=altRoutes.map(r=>r.from===lead?{...r,lead:1,resume:true}:r);
+      note=`${RUNNER_LABEL[runner]}已经绕过三垒并继续冲本垒，捕手还来得及触杀时，接到外野回传后转传本垒。`;
+      s.roles[first.toPos].why=`${RUNNER_LABEL[lead]}还没到三垒，三垒手来得及触杀时，接稳回传后传三垒。`;
+    }else if(lead==='SECOND'){
+      s.desc=s.desc.replace(advancingText(lead),'原二垒跑者已离开二垒，正接近三垒。');
+      referenceRoutes=changeRoute(lead,{lead:.94,resume:true});
+      s.runnerRoutes=changeRoute(lead,{to:'THIRD',lead:.68});
+      altRoutes=changeRoute(lead,{lead:.94,resume:true});
+      note=`原二垒跑者还没到三垒，球能先到时，接回传后传三垒，由三垒手${action==='FORCE'?'接球踩垒封杀':'接球触杀跑者'}。`;
+      s.roles[first.toPos].why='原二垒跑者已绕过三垒并继续冲本垒，捕手还来得及触杀时，接稳回传后传本垒。';
+    }else if(coverThird){
+      if(runner==='HOME'){
+        s.desc+='打者已经过一垒，正往二垒跑。';
+        s.runnerRoutes=changeRoute('HOME',{to:'SECOND',lead:.76});
+        referenceRoutes=changeRoute('HOME',{lead:1,resume:true});
+      }else{
+        s.desc+='原一垒跑者已经到二垒，还在看有没有机会进三垒。';
+      }
+      altRoutes=(referenceRoutes||s.runnerRoutes).map(r=>r.from===lead?{...r,lead:1,resume:true}:r);
+      const trailer=runner==='HOME'?'打者跑者':RUNNER_LABEL[runner];
+      note=`本垒已来不及处理，${trailer}还可能从二垒抢三垒。接稳回传后传三垒，看住后位跑者。`;
+      finishText=`原三垒跑者得分，${trailer}留在二垒。`;
+      s.roles[first.toPos].why=`原三垒跑者继续冲本垒，球还赶得上时，回传捕手${lastAction==='FORCE'?'封杀':'触杀'}。`;
+    }else{
+      s.desc+='原二垒跑者也启动了，正在接近三垒。';
+      referenceRoutes=changeRoute(runner,{resume:true});
+      s.runnerRoutes=changeRoute(runner,{lead:.68});
+      altRoutes=changeRoute(runner,{lead:.94,resume:true}).map(r=>r.from===lead?{...r,lead:1,resume:true}:r);
+      note=`本垒已来不及处理，原二垒跑者还没到三垒时，可以转传三垒，由三垒手${action==='FORCE'?'接球踩垒封杀':'接球触杀跑者'}。`;
+      s.roles[first.toPos].why=`球还赶得上冲本垒的原三垒跑者时，接回传后传本垒，由捕手${lastAction==='FORCE'?'踩垒封杀':'触杀跑者'}。`;
+    }
+    if(!s.roles[receiver])receive(s,receiver,bag,'COVER',`守住${BASES[bag].label}，观察跑者并准备接回传。`);
+    const backupZone=home?'BACK_HOME_FROM_CUT':'BACK_THIRD';
+    if(s.roles.P?.action==='BACKUP')zone(s,backupZone,BASES[bag].label+'后面补位',extend(s.zones.CUT.xy,BASES[bag].xy,95));
+    s.firstOverthrow={bag,receiver,runner,action,backupZone,note,referenceRoutes,altRoutes,finishText};
   }
   function errorScene(src,depth){
     const first=src.chain[0],T=first.to;
@@ -1087,6 +1218,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     s.errSeq=[{path:[origin,copyXY(BASES[T].xy),copyXY(loose)],text:`${where}方向传球偏出，球滚到${cast.label}`}];
     if(depth>1)s.errSeq.push({path:[copyXY(loose),point(loose,BASES[dest].xy,.42),copyXY(recoverySpot)],text:`${POS[retriever]}回收后再次传偏，球停在内野边`});
     addRecovery(s,runner,cast.relays,{grounded,direct:depth>1});
+    if(T==='FIRST'&&depth===1)addFirstOverthrowRead(s);
     return s;
   }
   {
@@ -1132,7 +1264,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     'fly-LF-2-3','fly-CF-2-7','fly-RF-2-0',
     // Return without a play, relay to third/home, and double cutoffs on deep hits.
     'hit-CF-0-0','hit-RF-0-1','hit-LF-1-2','hit-RF-1-4','hit-CF-1-6','hit-LF-2-1','hit-RF-2-7',
-    'gap-LF-0-0','gap-RF-0-1','gap-CF-0-2','gap-LF-1-4','gap-RF-1-3','gap-CF-2-7','gap-RF-2-0',
+    'gap-LF-0-0','gap-RF-0-1','gap-CF-0-2','gap-LF-1-4','gap-RF-1-3','gap-CF-2-6','gap-CF-2-7','gap-RF-2-0',
     // Bunt rotations, steals of second/third, and loose pitches to both sides.
     'bunt-P-2-1','bunt-1B-0-1','bunt-1B-1-1','bunt-3B-0-2','bunt-C-1-4','bunt-C-0-6',
     'bunt-P-1-5','bunt-1B-2-0','bunt-3B-2-4',
@@ -1156,7 +1288,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   const MIN_POSITION_QUESTIONS=100;
   function recoveryScene(s){return s.cat==='error'||s.hasError===true;}
   function sceneDifficulty(s){
-    if(recoveryScene(s)||s.chain.length>1||s.homeFollow||s.stepThird||s.infieldFly||(s.buntSecond&&s.outs<2)||
+    if(s.buntRead||recoveryScene(s)||s.chain.length>1||s.homeFollow||s.stepThird||s.infieldFly||(s.buntSecond&&s.outs<2)||
        s.cat==='force'||s.id.startsWith('run')||s.id.startsWith('po3r-'))return 2;
     if(['infieldin','steal','wild','pickoff','gap'].includes(s.cat)||
        (s.cat==='bunt'&&(s.main==='1B'||!!(s.mask&6))))return 1;
@@ -1165,7 +1297,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   function practicePattern(s){
     if(s.cat==='pickoff')return s.id.split('-')[0];
     const last=s.chain.at(-1);
-    return [s.cat,s.err||0,s.homeFollow?'one-home':s.buntSecond?'choice-first-second':s.chain.map(c=>c.to).join('-'),
+    return [s.cat,s.err||0,s.homeFollow?'one-home':s.buntRead?'read-first-second-home':s.buntSecond?'choice-first-second':s.chain.map(c=>c.to).join('-'),
       last?s.roles[last.toPos].action:s.roles[s.main].action].join('/');
   }
   function choosePracticeScenes(){
@@ -1233,6 +1365,8 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   function defaultReceiver(s,base){
     const existing=s.chain.find(c=>c.to===base);
     if(existing&&existing.toPos!==s.main)return existing.toPos;
+    const stationed=s.positions.find(p=>p!==s.main&&s.roles[p].move===base&&s.roles[p].action==='COVER');
+    if(stationed)return stationed;
     if(base==='FIRST')return s.main==='1B'?(s.cat==='bunt'?'2B':'P'):'1B';
     if(base==='SECOND')return ['2B','P','1B'].includes(s.main)?'SS':'2B';
     if(base==='THIRD')return s.main==='3B'?'SS':'3B';
@@ -1250,7 +1384,11 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
       if(v.chain.some((c,i)=>outsForPlay(s,{roles:v.roles,chain:v.chain.slice(0,i)})>=3))return;
       v.order=list.length;list.push(v);
     };
-    const base=()=>({id:'reference',kind:'reference',note:'',roles:clonePlan(s.roles),chain:clonePlan(s.chain)});
+    const base=()=>{
+      const v={id:'reference',kind:'reference',note:'',roles:clonePlan(s.roles),chain:clonePlan(s.chain)};
+      if(s.firstOverthrow?.referenceRoutes)v.runnerRoutes=clonePlan(s.firstOverthrow.referenceRoutes);
+      return v;
+    };
     add(base());
     function quietReceivers(v){
       // A fielder still covering an unused bag does not claim an out there.
@@ -1259,44 +1397,64 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
           v.roles[p]=planOf(r.move,'COVER',null,'守住这个垒接应；球没传到这里，不用做出局动作。');
       }
     }
-    function forceRoute(baseId,double=false){
-      const who=defaultReceiver(s,baseId);
-      if(!who)return;
-      const first=defaultReceiver(s,'FIRST');
-      if(double&&who===first)return;
-      const v=base();v.id=`force-${baseId}-${who}${double?'-dp':''}`;v.kind='force';quietReceivers(v);
-      const label=BASES[baseId].label,ending=s.outs===2;
-      v.note=double?
-        `先在${label}抓一个，再传一垒；两次都赶在跑者前面，双杀成立。`:
-        ending?`传${label}也可以。球先到、队友接稳踩垒，就是第三个出局。`:
-        `先在${label}拿一个出局也可以；有时间，再争取双杀。`;
-      v.roles[s.main]=planOf('BALL','FIELD_THROW',baseId,v.note);
-      v.roles[who]=planOf(baseId,double?'PIVOT':'FORCE',double?'FIRST':null,
-        double?`接球踩${label}，再传一垒。`:`在${label}接球踩垒，球要先到。`);
-      v.chain=[{from:'BALL',to:baseId,by:s.main,toPos:who,text:`${s.main} 传${label}，${who} 接球踩垒`}];
-      if(double){
-        v.roles[first]=planOf('FIRST','FORCE',null,s.outs===1?'接回传踩一垒，完成双杀并换边。':'接回传踩一垒，完成双杀。');
-        if(baseId==='HOME'&&s.zones.BACK_FIRST_FROM_HOME){
-          v.roles.RF=planOf('BACK_FIRST_FROM_HOME','BACKUP',null,'从右外野向一垒靠拢，沿本垒传一垒的延长线防漏球。');
-        }
-        v.chain.push({from:baseId,to:'FIRST',by:who,toPos:first,text:`${who} 再传一垒，${first} 接球踩垒`});
+    const forceRunner={FIRST:'HOME',SECOND:'FIRST',THIRD:'SECOND',HOME:'THIRD'};
+    function forceRoute(firstBag,nextBag=null,carry=false){
+      const who=carry?s.main:defaultReceiver(s,firstBag);
+      const next=nextBag?defaultReceiver(s,nextBag):null;
+      if(!who||!s.roles[who]||nextBag&&(!next||!s.roles[next]||next===who||next===s.main))return;
+      if(!nextBag&&!carry&&s.chain.length===1&&s.chain[0].to===firstBag)return;
+      if(nextBag&&!carry&&s.chain.length===2&&s.chain[0].to===firstBag&&s.chain[1].to===nextBag)return;
+      const v=base(),label=BASES[firstBag].label;
+      v.id=carry?`step-third${nextBag?'-'+nextBag:''}`:`force-${firstBag}-${who}${nextBag?'-'+nextBag:''}`;
+      const tagNext=!!nextBag&&Object.keys(forceRunner).indexOf(nextBag)>Object.keys(forceRunner).indexOf(firstBag);
+      v.kind=tagNext?'tag':'force';
+      quietReceivers(v);
+      if(!nextBag){
+        v.note=carry?`来球就在${label}边，可以持球就近踩垒。${s.outs===2?'这是第三个出局，直接换边。':'踩到后看下一垒，赶不及就持球。'}`:
+          `${label}有人到位，球先到时接稳踩垒。${s.outs===2?'拿到第三个出局，直接换边。':'下一垒来不及就收住，只拿这一个出局。'}`;
+      }else{
+        const nextLabel=BASES[nextBag].label;
+        v.note=tagNext?`先在${label}拿到出局。${nextLabel}的跑者仍在推进、且来得及触杀时，再传${nextLabel}；前一个出局已经解除这次封杀。`:
+          `先在${label}踩垒。${nextLabel}的封杀关系还在，那里有人接应且球能先到时，再传${nextLabel}完成双杀。`;
+      }
+      if(s.buntRead&&firstBag==='SECOND'&&!nextBag)
+        v.note='一垒跑者还没到二垒，游击已到位且球能先到，就传二垒踩垒。';
+      if(carry){v.carryTo=firstBag;v.chain=[];}
+      else{
+        v.roles[s.main]=planOf('BALL','FIELD_THROW',firstBag,v.note);
+        v.chain=[{from:'BALL',to:firstBag,by:s.main,toPos:who,runner:forceRunner[firstBag],text:`${s.main} 传${label}，${who} 接球踩垒`}];
+      }
+      v.roles[who]=planOf(firstBag,nextBag?'PIVOT':'FORCE',nextBag,
+        carry?v.note:nextBag?`接球踩${label}，再传${BASES[nextBag].label}。${tagNext?'后一垒必须触杀。':''}`:`在${label}接球踩垒，球要先到。`);
+      if(nextBag){
+        const nextLabel=BASES[nextBag].label;
+        v.roles[next]=planOf(nextBag,tagNext?'TAG':'FORCE',null,
+          tagNext?`到${nextLabel}接球，持球触杀跑者。前面的封杀已经解除这里的封杀关系。`:`在${nextLabel}接回传踩垒，完成双杀。`);
+        const backup=nextBag==='FIRST'&&s.zones[`BACK_FIRST_FROM_${firstBag}`];
+        if(backup)v.roles.RF=planOf(`BACK_FIRST_FROM_${firstBag}`,'BACKUP',null,'沿这一段回传的方向，到一垒手身后防漏球。');
+        v.chain.push({from:firstBag,to:nextBag,by:who,toPos:next,runner:forceRunner[nextBag],
+          text:`${who} 再传${nextLabel}，${next} 接球${tagNext?'触杀':'踩垒'}`});
       }
       add(v);
     }
-    if((s.cat==='ground'&&(s.mask&1))||s.buntSecond){
-      forceRoute('SECOND');
-      if(s.outs<2)forceRoute('SECOND',true);
+    if(s.cat==='ground'||s.cat==='bunt'){
+      const bags=forceTargets(s);
+      for(const first of bags){
+        const carry=first==='THIRD'&&s.stepThird;
+        forceRoute(first,null,carry);
+        if(s.outs===2)continue;
+        for(const next of bags){
+          if(next===first)continue;
+          forceRoute(first,next,carry);
+        }
+      }
     }
-    if(s.cat==='ground'&&s.outs<2&&s.chain[0].to!=='FIRST')forceRoute('FIRST');
-    if(s.homeForce){
-      forceRoute('HOME');
-      if(s.outs<2)forceRoute('HOME',true);
-    }
-    if(s.stepThird){
-      const v=base();
-      v.id='step-third';v.kind='force';v.chain=[];quietReceivers(v);
-      v.note='球就在三垒旁。原二垒跑者被迫进三垒，三垒手抄起球就近踩垒，可直接拿到第三个出局。';
-      v.roles[s.main]=planOf('THIRD','FORCE',null,v.note);
+    if(s.buntRead||s.homeFollow){
+      const v=base();v.id=s.buntRead?'bunt-home-tag':'ground-home-tag';v.kind='tag';quietReceivers(v);
+      v.note='三垒跑者继续冲本垒，捕手已到位且来得及触杀时，可以直接传本垒。';
+      v.roles[s.main]=planOf('BALL','FIELD_THROW','HOME',v.note);
+      v.roles.C=planOf('HOME','TAG',null,'二垒原先空着，三垒跑者可以留在三垒。接球后要触杀，光踩本垒没有用。');
+      v.chain=[{from:'BALL',to:'HOME',by:s.main,toPos:'C',runner:'THIRD',text:`${s.main} 传本垒，捕手接球后触杀三垒跑者。`}];
       add(v);
     }
     if(s.homeFollow){
@@ -1305,7 +1463,15 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
       v.note='踩一垒是第二个出局。三垒跑者继续冲时，传本垒让捕手触杀；跑者留住就持球。';
       v.roles.P=planOf('FIRST','PIVOT','HOME',v.note);
       v.roles.C=planOf('HOME','TAG',null,'一垒出局后没有本垒封杀，捕手接到球要触杀跑者。');
-      v.chain.push({from:'FIRST',to:'HOME',by:'P',toPos:'C',text:'P 完成一垒出局后传本垒，C 接球触杀'});
+      v.chain.push({from:'FIRST',to:'HOME',by:'P',toPos:'C',runner:'THIRD',text:'P 完成一垒出局后传本垒，C 接球触杀'});
+      add(v);
+    }
+    if(s.cat==='force'){
+      const v=base();v.id='hold-after-first';v.kind='control';quietReceivers(v);
+      v.note='打者已经在一垒出局，二垒只能触杀。原一垒跑者若已接近二垒，回传已来不及触杀，就持球看住跑者。';
+      v.roles[s.main]=planOf('FIRST','FIELD',null,v.note);
+      v.chain=[];
+      v.runnerRoutes=s.runnerRoutes.map(route=>route.from==='FIRST'?{...route,lead:1}:route);
       add(v);
     }
     if(['single','gap','fly'].includes(s.cat)&&s.chain.length){
@@ -1325,15 +1491,59 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
         for(const [p,r] of Object.entries(v.roles))if(r.action==='FIELD_THROW'&&!used.has(p)){
           v.roles[p]=planOf(r.move,'COVER',null,'球直接越过这个位置，你仍可留在传球线上接应。');
         }
-        v.note=s.cutoffRead?.direct||(n===3?'跑者继续冲本垒。第一打截手能快而准地直达捕手且来得及抓人时，可以直接传本垒。':nodes.length===2?'如果球能快而准地直达目标垒，可以省去打截。':'接力球员已到位、这段传球来得及时，就可以减少一次转传。');
+        const last=nodes.at(-1),receiver=v.roles[last.pos];
+        const destination=BASES[last.zone].label;
+        const note=receiver.action==='TAG'
+          ? s.cat==='fly'
+            ? `先接住飞球。跑者触垒后起跑，能快而准地直传${destination}并赶上触杀时，可以省去打截。`
+            : `跑者还在往${destination}跑。能快而准地直传、接球队友也来得及触杀时，可以省去打截。`
+          : '跑者已经停在一垒。二垒队友到位、能准确送球时，可以直接回传二垒控球。';
+        v.note=s.cutoffRead?.direct||(s.cutoffLate?CUTOFF_LATE.direct:note);
         v.chain=[];
         for(let i=0;i<nodes.length-1;i++){
           const from=nodes[i],to=nodes[i+1],action=i===0?s.roles[s.main].action:'FIELD_THROW';
           v.roles[from.pos]=planOf(from.zone,action,to.zone,v.note);
+          const done=to!==last?'':receiver.action==='TAG'?`，${to.pos}接球触杀`:`，${to.pos}接稳控球`;
           v.chain.push({from:from.zone,to:to.zone,by:from.pos,toPos:to.pos,
-            text:`${from.pos} ${i===0&&action==='CATCH_THROW'?'接杀后':''}传${BASES[to.zone]?BASES[to.zone].label:to.pos}`});
+            text:`${from.pos} ${i===0&&action==='CATCH_THROW'?'接杀后':''}传${BASES[to.zone]?BASES[to.zone].label:to.pos}${done}`});
         }
         add(v);
+      }
+    }
+    if(s.cat==='fly'&&s.chain.length){
+      const v=base(),first=s.chain[0];
+      v.id='fly-catch-hold';v.kind='control';quietReceivers(v);
+      v.note='跑者一直踩在原垒或回垒站稳，接住飞球后持球观察即可。';
+      v.roles[s.main]=planOf('BALL','CATCH',null,v.note);
+      v.roles[first.toPos]=planOf(first.to,'COVER',null,'站到来球和目标垒之间，跑者没有推进时在传球线上接应。');
+      v.chain=[];v.runnerRoutes=[];v.finishText='接杀，跑者留在原垒。';
+      add(v);
+    }
+    if(s.chain.length===2&&(s.cat==='fly'||s.cat==='single'||(s.cat==='gap'&&s.mask===0))){
+      const v=base(),first=s.chain[0],last=s.chain[1],lead=s.runnerRoutes[0];
+      const atHome=last.to==='HOME',from=BASES[lead.from].label;
+      const stopped=lead.from==='HOME'?'打者跑者':`${from}出发的跑者`;
+      const settled=atHome?`${stopped}已到本垒`:s.cat==='single'&&s.mask===0?'打者已经停在一垒':`${stopped}已稳稳到${BASES[last.to].label}`;
+      v.id='outfield-cutoff-hold';v.kind='control';quietReceivers(v);
+      v.note=`${settled}，其他跑者也没有再推进。打截手接稳回传后持球。`;
+      v.roles[s.main]=planOf(first.from,s.roles[s.main].action,first.to,v.note);
+      v.roles[first.toPos]=planOf(first.to,'FIELD',null,v.note);
+      v.chain=[first];
+      v.runnerRoutes=s.runnerRoutes.map((route,i)=>i===0?{...route,lead:1}:route);
+      v.finishText=`${settled}，打截手持球。`;
+      add(v);
+      if(s.cat==='single'&&atHome&&(s.mask&1)){
+        const third=base();quietReceivers(third);
+        third.id='single-cutoff-third-control';third.kind='control';
+        third.note='本垒来不及触杀，一垒出发的跑者已经到二垒并有继续抢三垒的迹象。打截手直接传三垒，限制他再进垒。';
+        third.roles[s.main]=planOf(first.from,s.roles[s.main].action,first.to,third.note);
+        third.roles[first.toPos]=planOf(first.to,'FIELD_THROW','THIRD',third.note);
+        third.roles['3B']=planOf('THIRD','COVER',null,'在三垒稳稳接球，盯住二垒上的跑者。');
+        third.roles.P=planOf('BACK_THIRD','BACKUP',null,'沿打截位传三垒的延长线防漏球。');
+        third.chain=[first,{from:first.to,to:'THIRD',by:first.toPos,toPos:'3B',text:'打截手传三垒，三垒手接稳，限制跑者继续推进。'}];
+        third.runnerRoutes=v.runnerRoutes;
+        third.finishText='前面的跑者得分，一垒出发的跑者留在二垒。';
+        add(third);
       }
     }
     if(s.cutoffRead){
@@ -1344,12 +1554,117 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
       v.chain=[first];
       add(v);
     }
+    if(s.cutoffLate){
+      for(const toThird of [true,false]){
+        const v=base();quietReceivers(v);
+        v.id=toThird?'cutoff-third-control':'cutoff-late-hold';v.kind='control';
+        const runner=s.cutoffLate.trailing==='HOME'?'打者跑者':'一垒出发的跑者';
+        v.note=(toThird?CUTOFF_LATE.third:CUTOFF_LATE.hold)(runner);
+        const first=v.chain[0];
+        v.chain=[first];
+        v.roles[first.toPos]=planOf(first.to,toThird?'FIELD_THROW':'FIELD',toThird?'THIRD':null,v.note);
+        v.roles['1B']=planOf('CUT2','COVER',null,'留在第二打截位接应，观察传球方向。');
+        if(toThird){
+          v.roles['3B']=planOf('THIRD','COVER',null,'接稳回传，看住现在在二垒的跑者。跑者如果真抢三垒，接到球后再触杀。');
+          v.roles.P=planOf('BACK_THIRD','BACKUP',null,'沿第一打截位传三垒的路线，在三垒手身后防漏球。');
+          v.chain.push({from:'CUT',to:'THIRD',by:first.toPos,toPos:'3B',text:'第一打截手传三垒，三垒手接稳，防止跑者再进垒。'});
+        }
+        add(v);
+      }
+    }
     if(s.cat==='single'&&s.mask===0){
       const v=base();v.id='hold-ball';v.kind='control';v.chain=[];quietReceivers(v);
       v.note='打者已经在一垒停住，没有出局机会。拿稳球、看住跑者也可以。';
       v.roles[s.main]=planOf('BALL','FIELD',null,v.note);
       for(const [p,r] of Object.entries(v.roles))if(r.action==='FIELD_THROW')
         v.roles[p]=planOf(r.move,'COVER',null,'保持接应。没有来球就留在传球线上。');
+      add(v);
+    }
+    const latest=s.chain.at(-1);
+    if(s.cat==='steal'||s.cat==='wild'||/^po[123]-/.test(s.id)){
+      const v=base();v.id='hold-after-read';v.kind='control';quietReceivers(v);
+      const pickoff=s.cat==='pickoff';
+      v.note=pickoff?'跑者及时回到垒上，或者队友还没到位时，先持球观察，等下一次机会。':
+        s.cat==='steal'?'跑者已经到垒，或队友还没到、传过去也来不及触杀时，捕手持球避免送出额外一垒。':
+        '捡回球时三垒跑者已经摸到本垒，捕手先持球，盯住其他跑者。';
+      v.roles[s.main]=planOf('BALL','FIELD',null,v.note);
+      v.chain=[];
+      v.runnerRoutes=pickoff?s.runnerRoutes.map(r=>({from:r.from,to:r.from,via:[point(BASES[r.from].xy,BASES[r.to].xy,r.lead)],lead:1})):
+      s.runnerRoutes.map(r=>({...r,lead:1}));
+      add(v);
+    }
+    if(s.rundown){
+      const {from,receiver}=s.rundown,route=s.runnerRoutes[0],v=base();
+      v.id='rundown-return';v.kind='tag';quietReceivers(v);
+      v.note=`跑者急停折返${BASES[from].label}、补垒的${POS[receiver]}已经到位时，可以先持球逼近，再把球传给队友触杀。`;
+      v.roles[s.main]=planOf('BALL','FIELD_THROW',from,v.note);
+      v.roles[receiver]=planOf(from,'TAG',null,'跑者正往身边的垒包折返。接稳后迎上去触杀。');
+      v.chain=[{from:'BALL',to:from,by:s.main,toPos:receiver,runner:from,text:`${s.main} 传${BASES[from].label}，${receiver} 接球触杀折返跑者`}];
+      v.runnerRoutes=[{from,to:from,via:[point(BASES[from].xy,BASES[route.to].xy,route.lead)],lead:.84}];
+      add(v);
+    }
+    if(s.recoveryRunner&&latest){
+      const {to,toPos}=latest,bag=BASES[to].label,receiverAction=s.roles[toPos].action;
+      const direct=plan=>{
+        plan.roles[s.main]=planOf('BALL','FIELD_THROW',to,plan.note);
+        plan.chain=[{from:'BALL',to,by:s.main,toPos,runner:s.recoveryRunner,
+          text:`${s.main} 捡稳后直传${bag}，${toPos} 接球${receiverAction==='FORCE'?'踩垒封杀':'触杀'}`}];
+      };
+      if(s.chain.length>1){
+        const v=base(),first=v.chain[0];v.id='recovery-direct';v.kind='return';
+        v.note=`捡球的人已经站稳，球能快而准地直达${bag}，而且接应人来得及处理时，可以直传。`;
+        v.roles[first.toPos]=planOf(first.to,'COVER',null,'留在传球线上准备接应。外野手已直传时，让球通过。');
+        direct(v);add(v);
+      }
+      const first=s.chain[0];
+      if(s.firstOverthrow){
+        const {bag,receiver,runner,action,backupZone,note,altRoutes,finishText}=s.firstOverthrow;
+        const v=base();quietReceivers(v);
+        v.id=bag==='HOME'?'first-overthrow-cut-home':'first-overthrow-cut-third';
+        v.kind=action==='COVER'?'control':action==='FORCE'?'force':'tag';
+        v.note=note;
+        v.roles[first.toPos]=planOf('CUT','FIELD_THROW',bag,note);
+        const finish=action==='COVER'?'接稳控球，防止后位跑者再抢垒。':
+          action==='FORCE'?'球先到时接稳踩垒，封杀被迫推进的跑者。':'接稳后触杀正在进垒的跑者。';
+        v.roles[receiver]=planOf(bag,action,null,finish);
+        if(s.zones[backupZone])v.roles.P=planOf(backupZone,'BACKUP',null,`沿传球路线，在${BASES[bag].label}接球的人身后防漏球。`);
+        v.chain=[first,{from:'CUT',to:bag,by:first.toPos,toPos:receiver,runner:action==='COVER'?undefined:runner,
+          text:`${first.toPos} 转传${BASES[bag].label}，${receiver} ${finish}`}];
+        v.runnerRoutes=altRoutes;
+        if(finishText)v.finishText=finishText;
+        add(v);
+      }
+      const handlers=[s.main,...(first.to==='CUT'?[first.toPos]:[])];
+      for(const handler of handlers){
+        const v=base();quietReceivers(v);
+        const relayed=handler!==s.main;
+        v.id=relayed?'recovery-cut-hold':'recovery-field-hold';v.kind='control';
+        v.note=relayed?'回传到中段时，跑者已经安全到垒或得分，打截手接稳后持球，观察后续跑者。':
+          '捡回球时跑者已安全到垒或得分，其他跑者也已停垒，可以直接持球防止继续推进。';
+        v.roles[handler]=planOf(relayed?'CUT':'BALL','FIELD',null,v.note);
+        if(!relayed&&first.to==='CUT')v.roles[first.toPos]=planOf('CUT','COVER',null,'守住打截线接应；捡球人继续持球时，留意跑者。');
+        v.chain=relayed?[first]:[];
+        v.runnerRoutes=(v.runnerRoutes||s.runnerRoutes).map(r=>({...r,lead:1}));
+        add(v);
+      }
+      if(to==='THIRD'&&s.roles.C&&s.runnerRoutes.some(r=>r.from==='SECOND'&&r.to==='HOME'&&r.lead!==1)){
+        const v=base();quietReceivers(v);
+        v.id='recovery-home-tag';v.kind='tag';
+        v.note='原二垒跑者正在冲本垒。捡稳后如果球能赶到捕手手里并完成触杀，可以先处理这名跑者。';
+        v.roles[s.main]=planOf('BALL','FIELD_THROW','HOME',v.note);
+        v.roles.C=planOf('HOME','TAG',null,'直接接回来球，迎上去触杀冲本垒的跑者。');
+        if(first.to==='CUT')v.roles[first.toPos]=planOf('CUT','COVER',null,'直传本垒时留在内野准备接应，观察球路。');
+        if(s.zones.BACK_HOME&&v.roles.P)v.roles.P=planOf('BACK_HOME','BACKUP',null,'沿这次回传本垒的方向在捕手身后接应偏球。');
+        v.chain=[{from:'BALL',to:'HOME',by:s.main,toPos:'C',runner:'SECOND',text:`${s.main} 直传本垒，C 接球触杀原二垒跑者`}];
+        v.runnerRoutes=s.runnerRoutes.map(r=>r.from===s.recoveryRunner?{...r,lead:1}:r);
+        add(v);
+      }
+    }
+    if(s.id.startsWith('po3h-')){
+      const v=base();v.id='hold-after-home';v.kind='control';quietReceivers(v);
+      v.note='三垒跑者已经摸到本垒时，一垒和二垒都没有立即出局机会。先持球，照顾其他跑者。';
+      v.roles[s.main]=planOf('BALL','FIELD',null,v.note);
+      v.chain=[];v.runnerRoutes=s.runnerRoutes.map(r=>({...r,lead:1}));
       add(v);
     }
     solutionCache.set(s,list);return list;
@@ -1383,6 +1698,9 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     }
     if(r.action==='FORCE'&&actual.action==='TAG'){
       action=true;functional=true;note='有封杀关系时，拿球触杀跑者也能出局；踩垒通常更快。';
+    }
+    if(r.action==='PIVOT'&&actual.action==='TAG_THROW'){
+      action=true;functional=true;note='也可以先触杀这个被迫推进的跑者，再按同样路线传球。';
     }
     if(a.target&&a.target.startsWith('PLAYER_')&&actionKnown&&ACT[a.action].target){
       const who=a.target.slice(7),edge=v.chain.find(c=>c.by===pos);
@@ -1419,7 +1737,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
       sol.roles[p].target=g.actual.target;
     }}
     for(const c of sol.chain){
-      if(sol.roles[c.toPos]?.action==='TAG')c.text=c.text.replace(/踩(?:[一二三本])?垒(?:封杀)?/g,'触杀');
+      if(['TAG','TAG_THROW'].includes(sol.roles[c.toPos]?.action))c.text=c.text.replace(/踩(?:[一二三本])?垒(?:封杀)?/g,'触杀');
     }
     best.solution=sol;return best;
   }
@@ -1490,7 +1808,10 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
  const BASE_NAMES=['无人上垒','一垒有人','二垒有人','一二垒有人','三垒有人','一三垒有人','二三垒有人','满垒'];
  const BASE_SHORT=BASE_NAMES;
  const BASE_BITS={FIRST:1,SECOND:2,THIRD:4};
+ const RUNNER_LABELS={FIRST:'R1',SECOND:'R2',THIRD:'R3',HOME:'BR'};
+ const RUNNER_OFFSETS={FIRST:[28,21],SECOND:[0,-33],THIRD:[-28,21],HOME:[-22,-14]};
  const FORCE_RUNNER={FIRST:'HOME',SECOND:'FIRST',THIRD:'SECOND',HOME:'THIRD'};
+ const LATE_CONTROL_ROUTES=new Set(['cutoff-third-control','cutoff-late-hold']);
  const BALL_LABEL={ground:'已落地',fly:'未落地',line:'平飞球',deep:'深远落地',pitch:'投球 / 活球',held:'持球处理中'};
  const POSITION_NAMES={P:'投手',C:'捕手','1B':'一垒手','2B':'二垒手','3B':'三垒手',SS:'游击',LF:'左外野',CF:'中外野',RF:'右外野'};
  const CATEGORY_NAMES={ground:'内野滚地球',infieldin:'内野前移',fly:'外野高飞球',single:'外野落地球',gap:'深远落地球',bunt:'短打',steal:'盗垒',wild:'暴投',line:'平飞球',force:'一垒先完成出局',popup:'内野高飞球',pickoff:'牵制球',error:'失误处理'};
@@ -1616,29 +1937,44 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   switch(s.cat){
    case 'ground':{
     const runners=factualRunnerText(s);
-    return `${p}正面滚地球。${s.main==='1B'?'一垒手离垒接球。':''}${runners?`${runners}。`:''}${(s.mask&1)&&s.outs<2?'这是速度适中的正面球，跑者还没到垒。':''}`;
+    return `${p}正面滚地球。${s.main==='1B'?'一垒手离垒接球。':''}${runners?`${runners}。`:''}${s.mask&1?'球速适中，被迫推进的跑者还没到目标垒。':''}`;
    }
    case 'infieldin':return `末局下半平分，内野前移。三垒跑者刚启动，球打向${p}；其他垒的跑者已经接近目标垒。`;
    case 'fly':{
     let t=`高飞球往${p}方向落，${p}已经喊「我来」。`;
-    if(s.runnerRoutes.length){const r=s.runnerRoutes[0];t+=r.from==='THIRD'?'三垒跑者踩着垒等外野碰球后起跑。':'二垒跑者踩着垒等外野碰球后起跑。';}
+    if(s.runnerRoutes.length){const r=s.runnerRoutes[0];t+=r.from==='THIRD'?'三垒跑者踩着垒等外野碰球，再看有没有机会跑向本垒。':'二垒跑者踩着垒等外野碰球，再看有没有机会跑向三垒。';}
     else if(s.mask)t+='垒上跑者没有启动。';
     return t;
    }
    case 'single':case 'gap':{
     if(s.cutoffRead)return '深远球已落地。外野手刚追到球，原二垒跑者到三垒，接下来可能停住，也可能继续冲本垒。打者停在一垒。';
+    if(s.cutoffLate){
+     const {lead,trailing}=s.cutoffLate,runner=E.BASES[lead].label+'跑者';
+     const alreadyScored=(s.mask&4)&&lead!=='THIRD'?'原三垒跑者已经得分。':'';
+     const advance=lead==='THIRD'?'三垒跑者继续冲本垒。':`原${runner}已经过三垒，继续冲本垒。`;
+     const behind=trailing==='HOME'?'打者跑者已经到二垒，正看球。':'原一垒跑者已经到二垒，打者在一垒。';
+     return `球已经落地。${alreadyScored}${advance}${behind}外野手刚追到球，还没稳住脚。`;
+    }
     const scored=s.desc.includes('原三垒跑者已经得分')?'三垒跑者已经得分。':'';
     if(!s.mask)return s.cat==='gap'?'球已经落地，打者过一垒后继续往二垒跑。':'球已经落地，打者停在一垒。';
     const route=s.runnerRoutes[0],runner={FIRST:'一垒跑者',SECOND:'二垒跑者',THIRD:'三垒跑者'}[route.from];
     if(route.to==='THIRD')return `球已经落地。${scored}${runner}已经过二垒，继续往三垒跑；打者留在一垒。`;
-    if(route.to==='HOME')return `球已经落地。${scored}${runner}${route.from==='SECOND'?'已经过三垒，':''}继续往本垒跑。${s.kind==='deep'?'外野手追到球后还没稳住脚。':''}`;
+    if(route.to==='HOME'){
+     const trailing=s.mask&1?'一垒出发的跑者已经到二垒，打者停在一垒。':'打者停在一垒。';
+     return `球已经落地。${scored}${runner}${route.from==='SECOND'?'已经过三垒，':''}继续往本垒跑。${trailing}`;
+    }
     return `球已经落地。${scored}${runner}继续往${E.BASES[route.to].label}跑。`;
    }
-   case 'bunt':return `${s.buntSecond?`触击球弹得偏硬，很快滚到${p}附近，两名跑者才刚起步。`:`界内短打，球往${p}方向滚，${p}上前接球。${s.mask?'垒上跑者先起跑，打者还没跑过半程。':''}`}${s.main==='1B'?'一垒手离开垒包，二垒手从右侧朝一垒移动。':'一垒手留在垒边。'}${s.buntSecond?'游击手已经朝二垒启动。':''}`;
+   case 'bunt':{
+    if(s.buntRead)return '界内短打很快滚到投手身前。打者还没跑过半程，一垒跑者刚往二垒启动，三垒跑者刚往本垒起跑。捕手留在本垒，游击往二垒移动。';
+    const runners=[s.mask&1?'一垒跑者往二垒跑。':'',(s.mask&3)===3?'二垒跑者往三垒跑。':'',s.mask===7?'三垒跑者往本垒跑。':''].join('');
+    const cover=s.positions.find(pos=>s.roles[pos].move==='SECOND');
+    return `${s.buntSecond?`界内短打弹得偏硬，很快滚到${p}附近。`:`界内短打，球往${p}方向滚，${p}上前接球。`}打者还没跑过半程。${runners}${s.main==='1B'?'一垒手离开垒包，二垒手从右侧朝一垒移动。':'一垒手留在垒边。'}${s.buntSecond?`${positionName(cover)}朝二垒移动。`:''}`;
+   }
    case 'steal':return `${s.runnerRoutes[0].from==='FIRST'?'一垒跑者往二垒启动':'二垒跑者往三垒启动'}。捕手已接到投球，打者仍在打击区，未出局也未获保送。${s.mask===5?'三垒跑者没有启动。':''}${s.coverOnSteal!=='3B'?`${positionName(s.coverOnSteal)}先从侧面向二垒启动。`:''}`;
    case 'wild':return '投球漏到捕手身后，球还在场内。三垒跑者往本垒跑，这球判坏球，打者没有保送。';
    case 'line':return s.desc;
-   case 'force':return `一垒手已经踩一垒，打者出局，现在 ${actualOuts(s)} 出局。${(s.mask&6)===6?'原三垒跑者已得分。':''}${s.mask&2?'原二垒跑者已到三垒。':''}原一垒跑者正继续往二垒跑，球仍在一垒手手中。`;
+   case 'force':return `一垒手已经踩一垒，打者出局，现在 ${actualOuts(s)} 出局。${(s.mask&6)===6?'原三垒跑者已得分。':''}${s.mask&2?'原二垒跑者已到三垒。':''}原一垒跑者正继续往二垒跑，游击也在向二垒移动。球仍在一垒手手中。`;
    case 'popup':return `${p}已经喊「我来」。${s.infieldFly?'裁判已宣告内野高飞，打者出局。':''}${s.mask?'垒上跑者留在原垒。':''}`;
    case 'pickoff':case 'error':return pickoffCue(s);
    default:return casualText(s.title);
@@ -1700,18 +2036,65 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   if(first<0||last<=first)return [];
   return order.slice(first,last+1).map(k=>E.BASES[k].xy.slice());
  }
+ function runnerRoutePoints(s,r){
+  const points=r.via?.length?[E.BASES[r.from].xy,...r.via,E.BASES[r.to].xy]:baseRoutePoints(s,r.from,r.to);
+  const startsAdvanced=s.cat==='pickoff'&&s.kind==='held';
+  return {...r,points,startsAdvanced};
+ }
  function promptRunnerRoutes(s){
-  const list=s.runnerRoutes.map(r=>({...r,points:baseRoutePoints(s,r.from,r.to)}));
+  const list=s.runnerRoutes.map(r=>runnerRoutePoints(s,r));
   if(s.cat==='bunt'||s.cat==='ground'){
-   if(!list.some(r=>r.from==='HOME'))list.push({from:'HOME',to:'FIRST',points:baseRoutePoints(s,'HOME','FIRST')});
+   if(!list.some(r=>r.from==='HOME'))list.push({from:'HOME',to:'FIRST',lead:s.cat==='bunt'?.42:undefined,points:baseRoutePoints(s,'HOME','FIRST')});
    for(const [bit,from,to] of [[1,'FIRST','SECOND'],[3,'SECOND','THIRD'],[7,'THIRD','HOME']])if((s.mask&bit)===bit&&!list.some(r=>r.from===from))list.push({from,to,points:baseRoutePoints(s,from,to)});
   }
   if(s.cat==='force'&&!list.length)list.push({from:'FIRST',to:'SECOND',points:baseRoutePoints(s,'FIRST','SECOND')});
   return list.filter(r=>r.points.length>1);
  }
+ function replayRunnerRoutes(s,solution){
+  const original=promptRunnerRoutes(s);
+  if(!solution.runnerRoutes)return original;
+  return solution.runnerRoutes.map(r=>{
+   const originalRoute=original.find(src=>src.from===r.from);
+   const arrivesLate=r.lead===1&&(originalRoute?.lead!==1||originalRoute.to!==r.to);
+   const route=runnerRoutePoints(s,r);
+   const continued=originalRoute&&(r.resume||arrivesLate&&positionedReplay(s)&&!r.via?.length);
+   const bridge=continued&&originalRoute.to!==r.to?baseRoutePoints(s,originalRoute.to,r.to):[];
+   const remaining=continued?[runnerTravelPoints(originalRoute).at(-1),...bridge.slice(0,-1),runnerTravelPoints(route).at(-1)]:null;
+   return {...route,arrivesLate,remaining};
+  });
+ }
  function runnerEnd(r){
   const last=r.points.length-1;
   return lerp(r.points[last-1],r.points[last],r.lead??.72);
+ }
+ function runnerAtBase(base){
+  const [x,y]=E.BASES[base].xy,[dx,dy]=RUNNER_OFFSETS[base];
+  return [x+dx,y+dy];
+ }
+ function runnerScored(r){return r?.to==='HOME'&&r.lead===1;}
+ function runnerMarkers(s,routes=promptRunnerRoutes(s)){
+  return Object.keys(RUNNER_LABELS).map(base=>({base,route:routes.find(r=>r.from===base)}))
+   .filter(({base,route})=>base==='HOME'?!!route:!!(s.mask&BASE_BITS[base]));
+ }
+ function createRunnerMarker(base,className='runner'){
+  const node=document.createElement('span');node.className=className;node.dataset.base=base;node.textContent=RUNNER_LABELS[base];
+  node.setAttribute('aria-label',base==='HOME'?'打者跑者':E.BASES[base].label+'出发的跑者');
+  return node;
+ }
+ function runnerTravelPoints(r){
+  if(r.lead===0)return [runnerAtBase(r.from),...r.points.slice(1,-2),runnerAtBase(FORCE_RUNNER[r.to])];
+  const stop=r.lead===1&&r.to!=='HOME'?runnerAtBase(r.to):runnerEnd(r);
+  return [runnerAtBase(r.from),...r.points.slice(1,-1),stop];
+ }
+ function runnerIntroPoints(r){
+  const points=runnerTravelPoints(r);
+  return r.startsAdvanced?[runnerEnd(r),points.at(-1)]:points;
+ }
+ function positionedReplay(s){return s.kind==='held'||s.hasError||s.err;}
+ function runnerProgress(points,progress){
+  const position=Math.max(0,Math.min(1,progress))*(points.length-1);
+  const leg=Math.min(Math.floor(position),points.length-2);
+  return lerp(points[leg],points[leg+1],position-leg);
  }
  const BALL_FLIGHT={
   fly:[1380,88],line:[680,13],deep:[1480,62],ground:[1030,11],bunt:[910,7],
@@ -1850,6 +2233,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   window.scrollTo({top:0,left:0,behavior:'instant'});setMobileViewport();fitMobileBoard();
  }
  function backToStart(){
+  if(current&&!answered&&introState==='playing')stopSituationIntro(false);
   stopReplay();cancelDrag();Q('dialog[open]').forEach(d=>closeDialog(d.id));
   started=false;$('app').classList.remove('started');$('startScreen').hidden=false;
   document.documentElement.classList.add('is-home');mountSettings(true);
@@ -1876,6 +2260,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
  function resumeTraining(){
   if(!current)return;enterTraining();renderAll();
   if(answered){renderResults();if(replay){prepareReplayField();renderReplay(replay.total);}renderMobileControls();}
+  else if(introState==='playing')playSituationIntro();
   syncPromptAnimations();
  }
  $('homeStartBtn').addEventListener('click',startFromHome);
@@ -1896,7 +2281,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
  function showStorage(){$('storageStatus').hidden=storageOK;if(!storageOK){$('storageStatus').textContent='当前打开方式不允许持久保存；本次仍可训练，关闭页面后记录可能丢失。';}}
  function persist(){try{localStorage.setItem(KEY,JSON.stringify({version:SETTINGS_VERSION,settings,stats,soundEnabled}));storageOK=true;}catch(_){storageOK=false;}showStorage();}
  function toast(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2400);}
- function svgEl(name,attrs){const n=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,String(v));return n;}
+ function svgEl(name,attrs){const n=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs||{}))if(v!=null)n.setAttribute(k,String(v));return n;}
  function line(layer,a,b,attrs={}){const n=svgEl('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#338661','stroke-width':3,'stroke-linecap':'round',...attrs});$(layer).appendChild(n);return n;}
  function clearRoutes(){for(const id of ['incomingPath','runnerPaths','movePaths','passPaths','replayPaths'])$(id).replaceChildren();}
  function place(node,xy){node.style.left=(xy[0]/720*100)+'%';node.style.top=(xy[1]/610*100)+'%';}
@@ -1987,7 +2372,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
  function stopSituationIntro(restore=false){
   introToken++;clearTimeout(introTimer);introTimer=0;
   for(const a of introAnimations)try{a.cancel();}catch(_){}introAnimations=[];
-  el.ballShadow.hidden=true;
+  el.ballShadow.hidden=true;el.ball.removeAttribute('data-holder');
   Q('.intro-runner',el.field).forEach(n=>n.remove());el.field.classList.remove('intro-playing','intro-ready');
   if(restore&&current&&!answered)renderStage();
  }
@@ -1997,6 +2382,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   clearTimeout(introTimer);introTimer=0;
   for(const a of introAnimations)try{a.finish();}catch(_){}
   introState='ready';introSeq=0;introCaption='';el.field.classList.remove('intro-playing');el.field.classList.add('intro-ready');
+  if(current.scene.kind==='held')el.ball.dataset.holder=current.scene.main;
   renderControls();
   revealReading(el.choice.querySelector('.intro-scene-text'));
  }
@@ -2004,43 +2390,84 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   const segments=sceneFlights(s);
   return current?.linked&&s.err===2?segments.slice(-1):segments;
  }
- function paintBall(sample){
+ function paintBall(sample,holder=null){
   place(el.ball,sample.point);
+  if(holder){
+   el.ball.dataset.holder=holder;
+   el.ball.dataset.hand=sample.point[0]>660?'left':'right';
+  }else delete el.ball.dataset.holder;
   place(el.ballShadow,sample.ground);
   el.ballShadow.style.opacity=sample.shadow;
-  el.ballShadow.hidden=false;
+  el.ballShadow.hidden=!!holder;
  }
- function playSituationIntro(seg){
-  if(!current||answered)return;stopSituationIntro(false);introState='playing';const token=++introToken,s=current.scene;
-  const segs=introSegments(s),i=seg||0;
-  el.field.classList.add('intro-playing');el.field.classList.remove('intro-ready');el.targets.replaceChildren();
-  introSeq=i;introCaption=segs[i].text||'';
-  renderControls();
-  const motion=segs[i].motion;
-  const routes=promptRunnerRoutes(s).slice(0,4);
-  if(reduceMotion.matches){
+ function playSituationIntro(){
+  if(!current||answered)return;
+  stopSituationIntro(false);
+  introState='playing';
+  const token=introToken,s=current.scene;
+  const all=sceneFlights(s),first=current.linked&&s.err===2?all.length-1:0;
+  const durations=all.map(f=>Math.max(f.motion.duration+210,all.length>1?1900:1750));
+  const fullTime=durations.reduce((sum,d)=>sum+d,0);
+  const skippedTime=durations.slice(0,first).reduce((sum,d)=>sum+d,0);
+  const reduced=reduceMotion.matches;
+  el.field.classList.add('intro-playing');el.targets.replaceChildren();
+  for(const [index,{base,route}] of runnerMarkers(s).entries()){
+   const n=createRunnerMarker(base,'intro-runner');el.field.appendChild(n);
+   const stationary=!route||route.awaitTagUp||s.cat==='fly';
+   if(stationary){place(n,runnerAtBase(base));continue;}
+   const points=runnerIntroPoints(route);
+   const delay=s.homeFollow&&base==='THIRD'?fullTime*.5:
+    s.cat==='wild'?ballLeg(s.origin,E.BASES.HOME.xy,'pitch').duration:180+index*40;
+   const duration=fullTime-delay-90;
+   const initialTime=(skippedTime-delay)/duration;
+   place(n,reduced?points.at(-1):runnerProgress(points,initialTime));
+   if(reduced){n.hidden=runnerScored(route);continue;}
+   const timing={duration,delay:delay-skippedTime,easing:'linear',fill:'both'};
+   introAnimations.push(n.animate(introKeyframes(points),timing));
+   if(runnerScored(route))introAnimations.push(n.animate([{opacity:1},{opacity:1,offset:.89},{opacity:0}],timing));
+  }
+  if(reduced){
    place(el.ball,s.ball);
-   routes.forEach((r,i)=>{const n=document.createElement('span');n.className='intro-runner';n.textContent=r.from==='HOME'?'BR':`R${['FIRST','SECOND','THIRD'].indexOf(r.from)+1}`;el.field.appendChild(n);place(n,runnerEnd(r));});
+   if(s.kind==='held')el.ball.dataset.holder=s.main;
    introState='ready';el.field.classList.remove('intro-playing');el.field.classList.add('intro-ready');renderControls();return;
   }
-  const samples=sampleFlight(motion),timing={duration:motion.duration,fill:'forwards'};
-  paintBall(samples[0]);
-  introAnimations.push(el.ball.animate(introKeyframes(samples.map(frame=>frame.point)),timing));
-  const shadowFrames=introKeyframes(samples.map(frame=>frame.ground));
-  shadowFrames.forEach((frame,j)=>{frame.opacity=samples[j].shadow;});
-  introAnimations.push(el.ballShadow.animate(shadowFrames,timing));
-  routes.forEach((r,i)=>{
-    const n=document.createElement('span');n.className='intro-runner';n.textContent=r.from==='HOME'?'BR':`R${['FIRST','SECOND','THIRD'].indexOf(r.from)+1}`;
-    el.field.appendChild(n);place(n,r.points[0]);
-    const pts=[...r.points.slice(0,-1),runnerEnd(r)],tagUp=s.cat==='fly';
-    introAnimations.push(n.animate(introKeyframes(pts),{duration:tagUp?550:1450,delay:tagUp?motion.duration:180+i*80,easing:'linear',fill:'forwards'}));
-   });
-  const hold=Math.max(motion.duration+(s.cat==='fly'?580:250),segs.length>1?1900:1750);
-  introTimer=setTimeout(()=>{
-   if(token!==introToken)return;
-   if(i+1<segs.length){playSituationIntro(i+1);return;}
-   finishSituationIntro(token);
-  },hold);
+  let flightAnimations=[];
+  function playSegment(index){
+   if(token!==introToken||!current||answered)return;
+   for(const a of flightAnimations)a.cancel();
+   introAnimations=introAnimations.filter(a=>!flightAnimations.includes(a));
+   const {motion,text}=all[index],samples=sampleFlight(motion);
+   introSeq=index-first;introCaption=text||'';
+   renderControls();
+   const timing={duration:motion.duration,fill:'forwards'};
+   paintBall(samples[0]);
+   const ballFrames=introKeyframes(samples.map(frame=>frame.point));
+   const carried=s.kind==='held'&&s.introPath?.length===3;
+   const carryStart=carried?motion.duration-ballLeg(s.introPath[1],s.introPath[2],'carry').duration:motion.duration;
+   if(s.kind==='held'){
+    const heldFrom=carried?carryStart/motion.duration:s.introPath&&!sameFieldPoint(s.introPath[0],s.introPath[1])?1:0;
+    ballFrames.forEach(frame=>{
+     frame.transform=frame.offset>=heldFrom?'translate(calc(-50% + var(--glove-x,12px)),calc(-50% + 6px))':'translate(-50%,-50%)';
+    });
+   }
+   const shadowFrames=introKeyframes(samples.map(frame=>frame.ground));
+   shadowFrames.forEach((frame,i)=>{frame.opacity=samples[i].shadow;});
+   flightAnimations=[el.ball.animate(ballFrames,timing),el.ballShadow.animate(shadowFrames,timing)];
+   introAnimations.push(...flightAnimations);
+   if(carried){
+    const bag=s.introPath[1];
+    const carrier=el.players.querySelector('[data-pos="'+s.main+'"]');
+    place(carrier,bag);
+    const positions=samples.map((frame,i)=>motion.duration*i/(samples.length-1)<=carryStart?bag:frame.ground);
+    introAnimations.push(carrier.animate(introKeyframes(positions),timing));
+   }
+   introTimer=setTimeout(()=>{
+    if(token!==introToken)return;
+    if(index+1<all.length)playSegment(index+1);
+    else finishSituationIntro(token);
+   },durations[index]);
+  }
+  playSegment(first);
  }
  function startJudgement(){
   if(!current||answered||introState!=='ready')return;
@@ -2086,7 +2513,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   $('scenarioTitle').textContent=sceneTitle(s);setSceneReading('scenarioDesc',conciseCue(s));$('assumption').textContent='';
   renderFieldScore(shortOuts(s),actualOuts(s),s.mask,BASE_NAMES[s.mask],BALL_LABEL[s.kind]);
   renderAll();renderPool();animateScoreboard();
-  setTimeout(()=>{if(current===t&&introState==='playing'&&!answered)playSituationIntro();},80);
+  playSituationIntro();
  }
  function nextQuestion(scroll=true){loadTask(drawQuestion());}
  function renderEmpty(){
@@ -2106,11 +2533,13 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   $('filterLabels').innerHTML=labels.map(x=>`<span>${esc(x)}</span>`).join('');
  }
  function renderAll(){renderStats();renderStage();renderControls();fitMobileBoard();}
- function incoming(){
+ function incoming(motion){
   $('incomingPath').replaceChildren();const s=current.scene;
-  if(s.kind==='held')return;
-  const path=svgEl('path',{d:previewBallPath(s),fill:'none',stroke:'#aa7729','stroke-width':2,'stroke-dasharray':s.kind==='line'?'3 7':'8 8',opacity:.38});
-  $('incomingPath').append(path);
+  if(s.kind==='held'&&!motion)return;
+  const samples=motion?sampleFlight(motion):null;
+  if(samples&&sameFieldPoint(samples[0].ground,samples.at(-1).ground))return;
+  const d=samples?samples.map(({point},i)=>`${i?'L':'M'} ${point.map(p=>p.toFixed(1)).join(' ')}`).join(' '):previewBallPath(s);
+  $('incomingPath').append(svgEl('path',{d,fill:'none',stroke:'#aa7729','stroke-width':2,'stroke-dasharray':s.kind==='line'?'3 7':'8 8',opacity:.38}));
  }
  function visualPositions(reference=false){
   const positions={};
@@ -2130,18 +2559,14 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
    node.innerHTML=`<span class="player-disc">${p}</span>`;place(node,positions[p]);el.players.appendChild(node);
   }
  }
- function renderRunners(){
-  const s=current.scene,routeByStart=new Map(promptRunnerRoutes(s).map(r=>[r.from,r]));
-  const layer=$('runnersLayer');layer.replaceChildren();
-  for(const [i,base] of ['FIRST','SECOND','THIRD','HOME'].entries()){
-   if(i===3?!routeByStart.has(base):!(s.mask&(1<<i)))continue;
-   const path=routeByStart.get(base);
-   if(path?.to==='HOME'&&path.lead===1)continue;
-   const beforeTagUp=s.cat==='fly'&&!answered;
-   const b=path&&!beforeTagUp?runnerEnd(path):xy(base),r=document.createElement('span');
-   r.className='runner';r.dataset.base=base;r.textContent=i===3?'BR':'R'+(i+1);
-   r.setAttribute('aria-label',i===3?'打者跑者':BASE_NAMES[1<<i]);
-   place(r,path&&!beforeTagUp?b:[b[0]+(i===2?-24:24),b[1]-27]);layer.appendChild(r);
+ function renderRunners(forReplay=false,routes){
+  const s=current.scene,layer=$('runnersLayer');
+  layer.replaceChildren();
+  for(const {base,route} of runnerMarkers(s,routes)){
+   if(!forReplay&&runnerScored(route))continue;
+   const n=createRunnerMarker(base);
+   const point=route&&!route.awaitTagUp&&s.cat!=='fly'?runnerIntroPoints(route).at(-1):runnerAtBase(base);
+   place(n,point);layer.appendChild(n);
   }
  }
  function sameFieldPoint(a,b){return !!a&&!!b&&a[0]===b[0]&&a[1]===b[1];}
@@ -2197,6 +2622,8 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   $('replayPaths').replaceChildren();$('runnerPaths').replaceChildren();incoming();renderRunners();createPlayers(visualPositions());if(!locked)renderTargets();else el.targets.replaceChildren();renderPlans();el.ballShadow.hidden=true;
   const opening=locked&&introState==='playing'&&!reduceMotion.matches;
   const ball=opening?introSegments(current.scene)[0].motion.at(0).point:current.scene.ball;
+  if(!opening&&!answered&&current.scene.kind==='held')el.ball.dataset.holder=current.scene.main;
+  else el.ball.removeAttribute('data-holder');
   place(el.ball,ball);
  }
  function snapHistory(){history.push({plans:clone(plans),focus,phase});if(history.length>40)history.shift();}
@@ -2450,6 +2877,10 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
  }
  function routeCondition(s,v,p){
   if(s.homeFollow&&v.id==='reference')return '三垒跑者停住，或已来不及触杀时，投手在一垒完成出局后持球。';
+  if((s.cutoffLate||s.firstOverthrow)&&v.id==='reference'){
+   const relay=v.chain[0].toPos;
+   return roleReason(s,relay,v.roles[relay]);
+  }
   return v.note||s.cutoffRead?.relay||roleReason(s,p,v.roles[p]);
  }
  function renderAlternativeList(){
@@ -2464,7 +2895,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     return a.move!==b.move||a.action!==b.action||a.target!==b.target;
    }):[];
    const changes=reassigned.length?`<div class="route-changes">${reassigned.map(role=>`<p><strong>${esc(positionName(role))}</strong> · ${readingHTML(routeText(v.roles[role],role))}</p>`).join('')}</div>`:'';
-   return `<article class="answer-card"><p><strong>${esc(positionName(p))}</strong> · ${readingHTML(routeText(plan,p))}</p>${chain}${changes}<p class="reason">${readingHTML(condition)}</p><button type="button" class="route-play" data-route-replay="${esc(v.id)}">看这条路线</button></article>`;
+   return `<article class="answer-card"><p><strong>${esc(positionName(p))}</strong> · ${readingHTML(routeText(plan,p))}</p><p class="reason">${readingHTML(condition)}</p>${chain}${changes}<button type="button" class="route-play" data-route-replay="${esc(v.id)}">看这条路线</button></article>`;
   });
   return `<div class="alternative-list">${cards.join('')}</div>`;
  }
@@ -2535,65 +2966,183 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
  // cancelled before navigating, changing filters, dragging, or hiding the tab.
  function stopReplay(){cancelAnimationFrame(raf);raf=0;playing=false;lastFrame=0;if($('playBtn'))$('playBtn').textContent=replay&&replay.t>=replay.total?'↻ 重播':'▶ 播放';syncMobileReplay();}
  // The play only settles advances explicitly shown in the scenario.
+ function fieldDistance(a,b){return Math.hypot(b[0]-a[0],b[1]-a[1]);}
+ function replayBackupPoint(s,plan,point,chain){
+  const label=s.zones[plan.move]?.label;
+  if(plan.action!=='BACKUP'||!label?.includes('传球后方'))return point;
+  const bag=Object.keys(E.BASES).find(k=>label.startsWith(E.BASES[k].label));
+  const edge=bag&&chain.findLast(c=>c.to===bag);
+  if(!edge)return point;
+  const source=E.zoneXY(s,edge.from,edge.by),target=E.BASES[bag].xy,distance=fieldDistance(source,target);
+  if(distance<1)return point;
+  const axis=target.map((v,i)=>(v-source[i])/distance),offset=point.map((v,i)=>v-target[i]);
+  const along=offset[0]*axis[0]+offset[1]*axis[1],side=offset[0]*axis[1]-offset[1]*axis[0];
+  if(along>=16&&Math.abs(side)<=.8*along)return point;
+  const bounds=[[40,680],[32,580]];
+  const space=Math.min(...axis.map((v,i)=>v?(bounds[i][v>0?1:0]-target[i])/v:Infinity));
+  return target.map((v,i)=>v+axis[i]*Math.min(space,Math.max(45,fieldDistance(point,target))));
+ }
+ function replayFielderTracks(s,solution,phases,localForce){
+  const opening=phases[0],passes=phases.filter(f=>f.type==='pass'),lastAction=phases.at(-2).end;
+  return Object.fromEntries(E.ORDER.map(p=>{
+   const from=s.startOverrides?.[p]||E.START[p],plan=solution.roles[p];
+   if(!plan)return [p,{points:[from],arrival:opening.end}];
+   const destination=E.zoneXY(s,plan.move,p);
+   const to=p===s.main&&localForce?s.ball:replayBackupPoint(s,plan,destination,solution.chain);
+   const points=[from],reception=passes.find(f=>f.edge.toPos===p);
+   if(p==='P'&&s.main==='1B'&&plan.move==='FIRST'&&fieldDistance(from,to)>70)
+    points.push([to[0]-52,to[1]+35]);
+   points.push(to);
+   const distance=points.slice(1).reduce((sum,point,i)=>sum+fieldDistance(points[i],point),0);
+   const runningTime=Math.max(350,Math.round(300+distance*3.1));
+   const arrival=p===s.main?opening.end:reception?Math.min(reception.end-70,runningTime):Math.min(lastAction,runningTime);
+   let clearAfterThrow=null;
+   if(p===s.main&&!localForce&&passes[0]?.edge.by===p){
+    const nearby=Object.entries(solution.roles).find(([other,r])=>other!==p&&E.BASES[r.move]&&fieldDistance(to,E.zoneXY(s,r.move,other))<29);
+    if(nearby){
+     const adjacent=E.zoneXY(s,nearby[1].move,nearby[0]),gap=fieldDistance(to,adjacent)||1;
+     const offBag=to.map((v,i)=>v+(v-adjacent[i])*36/gap);
+     clearAfterThrow={from:to,to:offBag,start:passes[0].start+passes[0].release,end:passes[0].end};
+    }
+   }
+   return [p,{points,arrival,clearAfterThrow}];
+  }));
+ }
+ function replayFielderPoint(track,elapsed){
+  const {points,arrival,clearAfterThrow}=track;
+  if(clearAfterThrow&&elapsed>clearAfterThrow.start){
+   const progress=Math.min(1,(elapsed-clearAfterThrow.start)/(clearAfterThrow.end-clearAfterThrow.start));
+   return lerp(clearAfterThrow.from,clearAfterThrow.to,smooth(progress));
+  }
+  if(points.length===1)return points[0];
+  const progress=smooth(Math.min(1,elapsed/Math.max(1,arrival)));
+  if(points.length===2)return lerp(points[0],points[1],progress);
+  const first=fieldDistance(points[0],points[1]),last=fieldDistance(points[1],points[2]);
+  const split=first/(first+last);
+  return progress<split?lerp(points[0],points[1],progress/split):lerp(points[1],points[2],(progress-split)/(1-split));
+ }
  function replayOutcomePhases(s,solution,phases,localForce,routes){
-  const retired=new Set();
+  const retired=new Set(),alreadyInPlay=positionedReplay(s),cleanPickoff=/^po[123]-/.test(s.id);
   let outs=actualOuts(s),passed=0;
   function runnerOut(bag){
    if(s.recoveryRunner)return s.recoveryRunner;
-   if(/^po[123]-/.test(s.id))return bag;
+   if(cleanPickoff)return bag;
    return routes.find(r=>r.to===bag&&r.lead!==1)?.from||FORCE_RUNNER[bag];
   }
-  function snapshot(phase){
-   const advanced=phase.type!=='move'||outs>actualOuts(s),final=phase.type==='finish';
+  function snapshot(phase,afterPhase=false){
+   const advanced=alreadyInPlay||phase.type!=='move'||afterPhase||outs>actualOuts(s),final=phase.type==='finish';
+   const arriving=solution.chain.length?passed===solution.chain.length:final&&afterPhase;
+   const stillArriving=final&&!arriving&&routes.some(r=>r.arrivesLate&&!retired.has(r.from));
    const inningOver=outs===3;
    let occupied=0,advancing=false;
+   const lateScorer=s.cutoffLate&&LATE_CONTROL_ROUTES.has(solution.id)&&passed>=solution.chain.length?s.cutoffLate.lead:null;
    const settled={};
    for(const from of [...Object.keys(BASE_BITS),'HOME']){
-    if(inningOver||retired.has(from)||(from!=='HOME'&&!(s.mask&BASE_BITS[from])))continue;
+    if(inningOver||retired.has(from)||from===lateScorer||(from!=='HOME'&&!(s.mask&BASE_BITS[from])))continue;
     const route=routes.find(r=>r.from===from);
     let base=from;
-    if(advanced&&route){
-     if(route.lead===1)base=route.to;
-     else if(s.cutoffRead&&from==='SECOND'&&(solution.id==='cutoff-hold'||passed===0))base='THIRD';
+    if(advanced&&route&&!cleanPickoff){
+     if(route.lead===1&&(!route.arrivesLate||arriving))base=route.to;
+     else if(!solution.runnerRoutes&&s.cutoffRead&&from==='SECOND'&&(solution.id==='cutoff-hold'||passed===0))base='THIRD';
      else if(final&&s.homeFollow&&from==='THIRD'&&solution.id==='reference')base='THIRD';
      else{base=null;advancing=true;}
     }else if(from==='HOME')continue;
     if(BASE_BITS[base]){occupied|=BASE_BITS[base];settled[from]=base;}
    }
-   return {outs,mask:occupied,runners:inningOver?'换边':advancing?'跑者在推进':BASE_NAMES[occupied],stage:final?'演示结果':'演示中',
-    retired:inningOver?[...Object.keys(BASE_BITS),'HOME']:[...retired],settled};
+   return {outs,mask:occupied,runners:inningOver?'换边':advancing?'跑者在推进':BASE_NAMES[occupied],stage:final&&!stillArriving?'演示结果':'演示中',
+    retired:inningOver?[...Object.keys(BASE_BITS),'HOME']:[...retired],settled,lateScorer};
   }
-  const opening={outs,mask:s.mask,runners:BASE_NAMES[s.mask],stage:'演示中',retired:[],settled:{}};
-  const timeline=phases.map(phase=>{
+  return phases.map(phase=>{
    const start=snapshot(phase);
-   let next=outs,bag;
+   let next=outs,bag,runner,action,tag;
    if((phase.type==='move'&&!localForce)||phase.type==='carry'){
     next=E.outsForPlay(s,{roles:solution.roles,chain:[]});
-    if(phase.type==='carry')bag=solution.roles[s.main].move;
+    if(phase.type==='carry'){
+     bag=solution.carryTo||solution.roles[s.main].move;runner=solution.carryRunner;action=solution.roles[s.main].action;
+    }
    }else if(phase.type==='pass'){
-    bag=solution.chain[passed].to;
+    const edge=solution.chain[passed];bag=edge.to;runner=edge.runner;action=solution.roles[edge.toPos].action;
     next=E.outsForPlay(s,{roles:solution.roles,chain:solution.chain.slice(0,++passed)});
    }
-   if(next>outs&&bag)retired.add(runnerOut(bag));
+   if(next>outs&&(runner||bag)){
+    const retiredRunner=runner||runnerOut(bag);
+    retired.add(retiredRunner);
+    if(E.BASES[bag]&&(action==='TAG'||action==='TAG_THROW'))tag={runner:retiredRunner,bag,start:phase.start,end:phase.end};
+   }
    outs=next;
-   return {start:phase===phases[0]?opening:start,end:snapshot(phase)};
+   return {start,end:snapshot(phase,true),tag};
   });
-  return timeline;
  }
  function paintReplayScore(score){
   if(replay.shownScore!==score){
    replay.shownScore=score;
    renderFieldScore(`${score.outs} 出局`,score.outs,score.mask,score.runners,score.stage);
   }
-  for(const n of $('runnersLayer').children){
-   const from=n.dataset.base;
-   n.hidden=score.retired.includes(from);
-   const route=replay.runnerRoutes.get(from),base=score.settled[from];
-   if(score.stage==='演示结果'&&base&&route){
-    const point=xy(base);place(n,[point[0]+16,point[1]-16]);
-   }else if(route&&current.scene.cat!=='fly'&&!(current.scene.cutoffRead&&from==='SECOND'&&replay.solutionId!=='cutoff-hold')){
-    place(n,runnerEnd(route));
+ }
+ function replayRunnerPoint(from,route,score,t){
+  const scene=current.scene,moveEnd=replay.phases[0].end,lastPass=replay.phases.at(-2).end;
+  const recovery=positionedReplay(scene);
+  const arrivalTime=replay.chain.length?lastPass:replay.total;
+  const scored=runnerScored(route)&&(route.arrivesLate?t>=arrivalTime:recovery||t>=moveEnd);
+  if(score.retired.includes(from)||score.lateScorer===from||scored)return null;
+  const base=score.settled[from];
+  let point;
+  if(!route||score.stage==='演示结果'&&base){
+   point=runnerAtBase(base||from);
+  }else if(!replay.customRoutes&&scene.cutoffRead&&from==='SECOND'&&t>=moveEnd){
+   const direct=replay.solutionId!=='cutoff-hold',start=replay.phases[1].end;
+   const progress=direct?Math.max(0,Math.min(1,(t-start)/Math.max(1,lastPass-start))):0;
+   point=lerp(runnerAtBase('THIRD'),xy('HOME'),progress*.94);
+  }else if(!replay.customRoutes&&scene.cutoffLate?.lead===from&&t>=moveEnd){
+   const progress=Math.min(1,(t-moveEnd)/Math.max(1,lastPass-moveEnd));
+   const reachesHome=LATE_CONTROL_ROUTES.has(replay.solutionId);
+   point=lerp(runnerEnd(route),xy('HOME'),progress*(reachesHome?1:.78));
+  }else if(route.remaining){
+   point=runnerProgress(route.remaining,t/Math.max(1,arrivalTime));
+  }else if(recovery&&route.via?.length){
+   const progress=Math.max(0,Math.min(1,(t-moveEnd)/Math.max(1,arrivalTime-moveEnd)));
+   const end=route.lead===1&&route.to!=='HOME'?runnerAtBase(route.to):runnerEnd(route);
+   point=lerp(route.via.at(-1),end,progress);
+  }else{
+   const tagUp=scene.cat==='fly',start=tagUp?moveEnd:0,end=route.arrivesLate?arrivalTime:tagUp?lastPass:moveEnd;
+   const progress=recovery&&!route.arrivesLate?1:(t-start)/Math.max(1,end-start);
+   point=runnerProgress(replay.runnerPoints.get(from),progress);
+  }
+  const contact=replay.scores.find(frame=>frame.tag?.runner===from)?.tag;
+  if(contact&&t>contact.start){
+   const bag=xy(contact.bag),distance=Math.hypot(point[0]-bag[0],point[1]-bag[1]);
+   const hand=lerp(bag,point,Math.min(1,9/Math.max(1,distance)));
+   point=lerp(point,hand,smooth((t-contact.start)/Math.max(1,contact.end-contact.start)));
+  }
+  return point;
+ }
+ function replayRunnerPath(route){
+  const points=[];
+  function add(point){
+   if(!point)return;
+   const last=points.at(-1);
+   if(last&&Math.hypot(point[0]-last[0],point[1]-last[1])<1)return;
+   const a=points.at(-2);
+   if(a){
+    const dx=last[0]-a[0],dy=last[1]-a[1],ex=point[0]-last[0],ey=point[1]-last[1];
+    if(dx*ex+dy*ey>0&&Math.abs(dx*ey-dy*ex)<2*Math.hypot(dx+ex,dy+ey))points.pop();
    }
+   points.push(point);
+  }
+  replay.phases.forEach((phase,i)=>{
+   const frame=replay.scores[i];
+   for(const progress of [0,.25,.5,.75,.999]){
+    add(replayRunnerPoint(route.from,route,frame.start,phase.start+phase.duration*progress));
+   }
+   add(replayRunnerPoint(route.from,route,frame.end,phase.end));
+  });
+  return points;
+ }
+ function paintReplayRunners(score){
+  for(const n of $('runnersLayer').children){
+   const from=n.dataset.base,point=replayRunnerPoint(from,replay.runnerRoutes.get(from),score,replay.t);
+   n.hidden=!point;
+   if(point)place(n,point);
   }
  }
  function initReplay(solution=judgedSolution||E.evaluate(current.scene,plans,roles()).solution){
@@ -2603,24 +3152,34 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   $('replayHeading').textContent=alternative?'其他解法 · 动画':'判分路线 · 动画';
   const movingBall=s.kind==='held'||s.err||s.hasError?ballLeg(s.ball,s.ball,'held'):sceneFlights(s)[0].motion;
   const phases=[{type:'move',motion:movingBall,duration:movingBall.duration,text:s.kind==='held'?'队友去补位，拿球的人准备传球':'接球的人迎球，队友同时补位'}];
-  const localForce=solution.id==='step-third';
-  if(localForce)phases.push({type:'carry',duration:650,text:solution.roles[s.main].action==='TAG'?'三垒手持球迎向跑者，完成触杀。':'三垒手控球后就近踩三垒。'});
+  const carryTo=solution.carryTo||(solution.id==='step-third'?'THIRD':null),localForce=!!carryTo;
+  if(localForce){
+   const action=handlingOf(solution.roles[s.main].action),player=positionName(s.main);
+   const text=action==='TAG'?`${player}持球迎向跑者，完成触杀。`:`${player}控球后就近踩${E.BASES[carryTo].label}。`;
+   phases.push({type:'carry',duration:650,text});
+  }
   chain.forEach((c,i)=>{
    const motion=ballLeg(xy(c.from),xy(c.to),'throw'),release=i===0?90:135;
-   phases.push({type:'pass',motion,release,duration:release+motion.duration,text:c.text});
+   phases.push({type:'pass',edge:c,motion,release,duration:release+motion.duration,text:c.text});
   });
   const finalOuts=E.outsForPlay(s,solution),ends=finalOuts===3;
   const doublePlay=finalOuts-actualOuts(s)===2;
   const finish=doublePlay?(ends?'双杀，第三个出局，换边。':'完成双杀。'):
-    ends?'第三个出局，换边。':s.infieldFly?`接住球，仍是 ${finalOuts} 出局。`:
+    ends?'第三个出局，换边。':solution.finishText?solution.finishText:s.infieldFly?`接住球，仍是 ${finalOuts} 出局。`:
     finalOuts>actualOuts(s)?`拿到一个出局，现在 ${finalOuts} 出局。`:
     solution.id==='cutoff-hold'?'跑者停在三垒，第一打截手持球。':
+    LATE_CONTROL_ROUTES.has(solution.id)?
+     `前面的跑者得分，${s.cutoffLate.trailing==='HOME'?'打者跑者':'一垒出发的跑者'}留在二垒。`:
     chain.length?'按这条路线完成配合。':'球已控制。';
   phases.push({type:'finish',duration:700,text:finish});
   let t=0;for(const f of phases){f.start=t;t+=f.duration;f.end=t;}
-  const routes=promptRunnerRoutes(s),runnerRoutes=new Map(routes.map(route=>[route.from,route]));
+  const customRoutes=Array.isArray(solution.runnerRoutes);
+  const routes=replayRunnerRoutes(s,solution);
+  const runnerRoutes=new Map(routes.map(route=>[route.from,route]));
   const scores=replayOutcomePhases(s,solution,phases,localForce,routes);
-  replay={phases,scores,runnerRoutes,chain,localForce,roles:solution.roles,solutionId:solution.id,alternative,total:t,t:0};$('playbackCard').hidden=false;
+  const runnerPoints=new Map(routes.map(r=>[r.from,runnerTravelPoints(r)]));
+  const fielders=replayFielderTracks(s,solution,phases,localForce);
+  replay={phases,scores,runnerRoutes,runnerPoints,fielders,chain,carryTo,localForce,customRoutes,roles:solution.roles,solutionId:solution.id,alternative,total:t,t:0};$('playbackCard').hidden=false;
   prepareReplayField();renderReplay(0);
  }
  function changeReplay(event){
@@ -2639,51 +3198,59 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   if(reduceMotion.matches)renderReplay(replay.total);
  }
  function prepareReplayField(){
-  el.field.classList.remove('targeting','throwing');el.field.classList.add('replaying');el.targets.replaceChildren();clearRoutes();incoming();renderRunners();createPlayers(Object.fromEntries(E.ORDER.map(p=>[p,startXY(p)])),true);
-  for(const p of Object.keys(replay.roles)){const r=replay.roles[p],from=startXY(p),to=xy(r.move,p);if(to&&Math.hypot(to[0]-from[0],to[1]-from[1])>6)line('movePaths',from,to,{'stroke-width':roles().includes(p)?3.2:2.2,'stroke-dasharray':'8 7','marker-end':'url(#moveArrow)',opacity:roles().includes(p)?.7:.34});}
+  el.field.classList.remove('targeting','throwing');el.field.classList.add('replaying');el.targets.replaceChildren();clearRoutes();
+  incoming(replay.phases[0].motion);renderRunners(true,[...replay.runnerRoutes.values()]);
+  createPlayers(Object.fromEntries(E.ORDER.map(p=>[p,startXY(p)])),true);
+  for(const [p,track] of Object.entries(replay.fielders)){
+   const active=roles().includes(p),points=[...track.points];
+   if(replay.localForce&&p===current.scene.main)points.push(xy(replay.carryTo,p));
+   if(track.clearAfterThrow)points.push(track.clearAfterThrow.to);
+   for(let i=1;i<points.length;i++)if(fieldDistance(points[i-1],points[i])>6)
+    line('movePaths',points[i-1],points[i],{'stroke-width':active?3.2:2.2,'stroke-dasharray':'8 7','marker-end':i===points.length-1?'url(#moveArrow)':null,opacity:active?.7:.34});
+  }
   replay.chain.forEach(c=>line('replayPaths',xy(c.from),xy(c.to),{stroke:'#397ebe','stroke-width':2.6,'stroke-dasharray':'5 6','marker-end':'url(#passArrow)',opacity:.25}));
-   const s=current.scene;
-   for(const r of s.runnerRoutes){
-    const dest=replay.solutionId==='cutoff-hold'&&r.from==='SECOND'?'THIRD':r.to;
-    const points=baseRoutePoints(s,r.from,dest);
-    for(let i=1;i<points.length;i++)line('runnerPaths',points[i-1],points[i],
-      {stroke:'#dcad49','stroke-width':1.5,'stroke-dasharray':'2 7','marker-end':'url(#runnerArrow)',opacity:.32});
-   }
+  for(const route of replay.runnerRoutes.values()){
+   const points=replayRunnerPath(route);
+   for(let i=1;i<points.length;i++)line('runnerPaths',points[i-1],points[i],
+     {'stroke':'#dcad49','stroke-width':1.5,'stroke-dasharray':'2 7','marker-end':i===points.length-1?'url(#runnerArrow)':null,opacity:.32});
+  }
  }
  function lerp(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];}
  function smooth(t){return t*t*(3-2*t);}
  function renderReplay(t){
-  if(!replay||!current)return;replay.t=Math.max(0,Math.min(replay.total,t));const f=replay.phases.find(f=>replay.t<=f.end)||replay.phases[replay.phases.length-1],index=replay.phases.indexOf(f),progress=Math.max(0,Math.min(1,(replay.t-f.start)/f.duration));
-  const mt=smooth(Math.min(1,replay.t/replay.phases[0].duration));
+  if(!replay||!current)return;replay.t=Math.max(0,Math.min(replay.total,t));const f=replay.phases.find(f=>replay.t<=f.end)||replay.phases[replay.phases.length-1],index=replay.phases.indexOf(f),progress=replay.t>=f.end?1:Math.max(0,(replay.t-f.start)/f.duration);
   const scene=current.scene;
-  for(const p of E.ORDER){const n=el.players.querySelector(`[data-pos="${p}"]`);if(!n)continue;const r=replay.roles[p];
-   const dest=replay.localForce&&p===scene.main?(f.type==='move'?scene.ball:f.type==='carry'?lerp(scene.ball,xy(r.move,p),progress):xy(r.move,p)):r?xy(r.move,p):null;
-   place(n,dest?lerp(startXY(p),dest,mt):startXY(p));
+  const nodes=el.players.children;
+  for(const n of nodes){
+   const p=n.dataset.pos;
+   let point=replayFielderPoint(replay.fielders[p],replay.t);
+   if(p===scene.main&&replay.localForce&&f.type!=='move'){
+    const destination=xy(replay.carryTo,p);
+    point=f.type==='carry'?lerp(scene.ball,destination,progress):destination;
+   }
+   place(n,point);
   }
-  if(scene.cat==='fly'&&scene.runnerRoutes.length){
-   const route=promptRunnerRoutes(scene)[0],runner=$('runnersLayer').querySelector(`[data-base="${route.from}"]`);
-   const afterCatch=Math.max(0,replay.t-replay.phases[0].end);
-   if(runner)place(runner,lerp(route.points[0],runnerEnd(route),Math.min(1,afterCatch/(replay.total-replay.phases[0].end))));
-  }
-  if(scene.cutoffRead&&replay.solutionId!=='cutoff-hold'){
-   const runner=$('runnersLayer').querySelector('[data-base="SECOND"]');
-   const readAt=replay.phases[1].end,arrival=replay.phases[replay.chain.length].end;
-   const advance=Math.max(0,Math.min(1,(replay.t-readAt)/(arrival-readAt)));
-   if(runner)place(runner,lerp(xy('THIRD'),xy('HOME'),.94*advance));
-  }
-  paintReplayScore(replay.scores[index][progress>=1?'end':'start']);
-  if(f.motion)paintBall(f.motion.at(replay.t-f.start-(f.release||0)));
-  else{
-   const destination=xy(replay.roles[scene.main].move,scene.main);
-   const ball=f.type==='carry'?lerp(scene.ball,destination,progress):replay.chain.length?xy(replay.chain.at(-1).to):destination;
-   paintBall({ground:ball,point:ball,shadow:.27});
+  const score=replay.scores[index][progress>=1?'end':'start'];
+  paintReplayScore(score);paintReplayRunners(score);
+  if(f.motion){
+   const waited=replay.t-f.start;
+   const holder=f.type==='pass'?(waited<f.release?f.edge.by:progress>=1?f.edge.toPos:null):
+    scene.kind==='held'||progress>=1?scene.main:null;
+   const elapsed=progress===1?f.motion.duration:waited-(f.release||0);
+   paintBall(f.motion.at(elapsed),holder);
+  }else{
+   const last=replay.chain.at(-1),destination=xy(replay.carryTo||replay.roles[scene.main].move,scene.main);
+   const ball=f.type==='carry'?lerp(scene.ball,destination,progress):last?xy(last.to,last.toPos):destination;
+   paintBall({ground:ball,point:ball,shadow:.27},f.type==='carry'?scene.main:last?.toPos||scene.main);
   }
   $('passPaths').replaceChildren();
   for(let i=0;i<replay.chain.length;i++){
-   const c=replay.chain[i],pf=replay.phases[i+1],elapsed=replay.t-pf.start-pf.release;
+   const c=replay.chain[i],pf=replay.phases[i+1+Number(replay.localForce)],elapsed=replay.t-pf.start-pf.release;
    if(elapsed>0)line('passPaths',xy(c.from),pf.motion.at(elapsed).ground,{stroke:'#397ebe','stroke-width':3.6,'marker-end':'url(#passArrow)',opacity:.95});
   }
-  setReading('replayCaption',f.text);$('fieldInstruction').textContent=casualText(f.text);setFieldPhase(f.type==='finish'?'ball':String(index+1));$('replayStepLabel').textContent=(index+1)+' / '+replay.phases.length;
+  const stillRunning=f.type==='finish'&&score.stage==='演示中';
+  const caption=stillRunning?'球已控制，跑者继续进垒。':f.text;
+  setReading('replayCaption',caption);$('fieldInstruction').textContent=casualText(caption);setFieldPhase(f.type==='finish'&&!stillRunning?'ball':String(index+1));$('replayStepLabel').textContent=(index+1)+' / '+replay.phases.length;
   const fraction=replay.t/replay.total,hud=$('fieldReplayHud');
   hud.hidden=false;
   hud.style.setProperty('--replay-progress',fraction);
@@ -2813,11 +3380,18 @@ $('errorsOptions').addEventListener('click',e=>{const b=e.target.closest('[data-
  }
  function fitMobileBoard(){
   cancelAnimationFrame(boardRaf);boardRaf=requestAnimationFrame(()=>{
-   if(!mobile()||!started){el.field.style.removeProperty('--board-width');el.field.style.removeProperty('--board-height');return;}
+   if(!mobile()||!started){
+    for(const key of ['--board-width','--board-height','--fielder-disc','--fielder-type','--runner-disc','--runner-type'])el.field.style.removeProperty(key);
+    return;
+   }
    const frame=$('fieldFrame'),w=Math.max(0,frame.clientWidth-2),h=Math.max(0,frame.clientHeight-2);
    if(w<1||h<1)return;
    const width=Math.floor(Math.min(w,h*720/610));
    el.field.style.setProperty('--board-width',width+'px');el.field.style.setProperty('--board-height',(width*610/720)+'px');
+   el.field.style.setProperty('--fielder-disc',Math.min(27,Math.max(15,width/13.5))+'px');
+   el.field.style.setProperty('--fielder-type',Math.min(10,Math.max(8,width/35))+'px');
+   el.field.style.setProperty('--runner-disc',Math.min(15,Math.max(11,width/23))+'px');
+   el.field.style.setProperty('--runner-type',Math.min(8,Math.max(7,width/44))+'px');
   });
  }
  function routeText(a,p=focus){return [moveChoiceLabel(a.move,p),actName(a.action),followName(a.action),a.target?zoneName(a.target,p):null].filter(Boolean).join(' → ');}
@@ -2847,11 +3421,20 @@ $('errorsOptions').addEventListener('click',e=>{const b=e.target.closest('[data-
   const routes=[judgedSolution,...otherSolutions];
   $('routeChoices').innerHTML=routes.map(v=>{
    const current=v.id===judgedSolution.id,plan=v.roles[p],cutoffPlan=v.roles[cutoff];
-   let title=routeText(plan,p),condition=routeCondition(s,v,p);
-   if(s.cutoffRead&&s.roles[cutoff]?.move==='CUT'){
-    if(cutoffPlan.action==='FIELD'){title='接球后持球';condition='跑者停在三垒，打者留在一垒。';}
-    else if(cutoffPlan.target==='HOME'){title='直接传本垒';condition='跑者继续冲本垒，直传能赶在跑者前面。';}
-    else if(cutoffPlan.target==='CUT2'){title='传第二打截位';condition='跑者冲本垒，直传太远或没站稳，第二打截手已到位且来得及。';}
+   const teamRoute=settings.mode==='team'&&v.chain.length>1?v.chain.map(c=>zoneLabel(s,c.to)).join(' → '):'';
+   let title=v.label||teamRoute||routeText(plan,p),condition=routeCondition(s,v,p);
+   if(!v.label&&(s.cutoffRead||s.cutoffLate)&&s.roles[cutoff]?.move==='CUT'){
+    const trailingRunner=s.cutoffLate?.trailing==='HOME'?'打者跑者':'一垒出发的跑者';
+    if(cutoffPlan.action==='FIELD'){
+     title='接球后持球';condition=s.cutoffLate?`本垒已来不及，${trailingRunner}已经停在二垒。`:'跑者停在三垒，打者留在一垒。';
+    }else if(cutoffPlan.target==='THIRD'){
+     title='一次打截传三垒';condition=`本垒已来不及，防止${trailingRunner}再抢三垒。`;
+    }else if(cutoffPlan.target==='HOME'){
+     title='直接传本垒';condition='跑者继续冲本垒，直传能赶在跑者前面。';
+    }else if(cutoffPlan.target==='CUT2'){
+     title='传第二打截位';
+     condition=s.cutoffLate?'两段回传仍能赶上本垒跑者。':'跑者冲本垒，直传太远或没站稳，第二打截手已到位且来得及。';
+    }
    }
    return `<button class="route-option" type="button" data-current="${current}" data-route-replay="${current?'judged':esc(v.id)}"><span><strong>${esc(title)}${current?'<span class="route-status">判分路线</span>':''}</strong><span class="route-condition">${readingHTML(condition)}</span></span><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#ui-play"></use></svg></button>`;
   }).join('');
