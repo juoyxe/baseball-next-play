@@ -277,7 +277,6 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
 .alternative-list .answer-card ol{margin:5px 0;padding-left:18px}
 .alternative-list .answer-card .reason{margin:7px 0 0}
 @media(max-width:800px),(max-height:520px) and (pointer:coarse){
- #choicePanel.alternative-panel{overflow-y:auto;overscroll-behavior-y:contain}
  .m-result-tabs button{padding-inline:6px}
 }
 
@@ -345,15 +344,24 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
 .answer-card .route-changes{margin:6px 0;padding:6px 0;border-top:1px solid #d6e2e4}
 .m-replay-heading{display:flex;align-items:flex-start;gap:5px}
 .m-replay-heading p{flex:1}
+.route-choices{display:grid;gap:8px}
+.route-option{width:100%;min-height:54px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;text-align:left;background:#f4f8fa;border:1px solid #b5cbd7;border-radius:12px;color:var(--ink)}
+.route-option[data-current="true"]{background:#eff6ec;border-color:#a9c8a3}
+.route-option:hover,.route-option:focus-visible{border-color:#537d95}
+.route-option strong{display:block;font-size:15px;line-height:1.4}
+.route-condition{display:block;margin-top:3px;color:var(--soft);font-size:13px;line-height:1.55}
+.route-status{margin-left:6px;color:#306549;font-size:11px;white-space:nowrap}
+.route-option svg{width:19px;height:19px;color:#477a9a}
+.field-score-final{background:#eff7e9;border-color:#b4cc9f}
 @media(max-width:800px),(max-height:520px) and (pointer:coarse){
  .field-card{grid-template-rows:44px 32px minmax(0,1fr) auto}
  .field-card:has(.field-instruction[hidden]){grid-template-rows:44px 32px minmax(0,1fr)}
  .field-instruction{height:auto;min-height:24px;line-height:1.45;white-space:normal}
  .field-instruction>span:last-child{min-width:0;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
- #detailDialog{inset:8px 0 max(8px,env(safe-area-inset-bottom));margin:auto;width:min(560px,calc(100% - 16px));max-height:calc(var(--mobile-vh,100dvh) - 16px - env(safe-area-inset-bottom));border-radius:20px}
- #detailDialog .dialog-body{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto}
- #detailDialog .dialog-foot{position:relative;padding:10px 13px}
- #detailDialog .dialog-foot .btn{min-width:0;white-space:normal}
+ :is(#detailDialog,#routeDialog){inset:8px 0 max(8px,env(safe-area-inset-bottom));margin:auto;width:min(560px,calc(100% - 16px));max-height:calc(var(--mobile-vh,100dvh) - 16px - env(safe-area-inset-bottom));border-radius:20px}
+ :is(#detailDialog,#routeDialog) .dialog-body{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto}
+ :is(#detailDialog,#routeDialog) .dialog-foot{position:relative;padding:10px 13px}
+ :is(#detailDialog,#routeDialog) .dialog-foot .btn{min-width:0;white-space:normal}
  .focus-head h3{max-width:none;white-space:nowrap;font-size:10px}
  .answer-card .route-play,.recap-switch{min-height:44px}
  #choicePanel:is(.action-panel,.throw-panel,.feedback-panel,.replay-panel){overflow-y:auto;overscroll-behavior-y:contain}
@@ -452,7 +460,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
 <div class="workspace" id="workspace">
 <section class="card field-card" id="fieldCard">
 <div class="question"><button aria-label="查看完整题干" aria-haspopup="dialog" aria-controls="briefDialog" class="m-brief-open" id="mobileBriefBtn" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v14m0-14C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Z"/></svg>题干</button><div class="question-copy"><div class="question-top"><span class="category" id="category">随机训练</span><span class="qid" id="qid">V2 · 离线可用</span></div><h2 id="scenarioTitle">准备球场…</h2><p class="question-desc" id="scenarioDesc"></p><div class="assumption"><span id="assumption"></span></div></div></div>
-<div aria-label="出局数与垒上情况" class="scoreboard" id="fieldScoreboard"><div class="outs-area"><span class="outs-label"><b>OUTS</b></span><div aria-hidden="true" class="out-lights"><i class="out-light" id="out1"></i><i class="out-light" id="out2"></i></div><span class="outs-count" id="outsText">0 出局</span></div><div class="runners-area"><div aria-hidden="true" class="base-mini"><i class="b1" id="mini1"></i><i class="b2" id="mini2"></i><i class="b3" id="mini3"></i></div><span class="runner-text" id="runnersText">无人上垒</span></div><span class="ball-kind" id="ballKind">滚地球</span></div>
+<div aria-label="出局数与垒上情况" class="scoreboard" id="fieldScoreboard"><div class="outs-area"><span class="outs-label"><b>OUTS</b></span><div aria-hidden="true" class="out-lights"><i class="out-light" id="out1"></i><i class="out-light" id="out2"></i><i class="out-light on" id="out3" hidden></i></div><span class="outs-count" id="outsText">0 出局</span></div><div class="runners-area"><div aria-hidden="true" class="base-mini"><i class="b1" id="mini1"></i><i class="b2" id="mini2"></i><i class="b3" id="mini3"></i></div><span class="runner-text" id="runnersText">无人上垒</span></div><span class="ball-kind" id="ballKind">滚地球</span></div>
 <div class="field-frame" id="fieldFrame">
 <div aria-label="交互球场：拖动高亮的守备员，也可从跑位选项中选择" class="field targeting" id="field" role="group">
 <svg aria-hidden="true" class="field-lines" viewbox="0 0 720 610"><defs>
@@ -490,7 +498,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
 <div class="focus-head"><button aria-label="切换守备员" class="mobile-only m-role-open" id="mobileRoleBtn" type="button"><span></span></button><span class="position-badge" id="positionBadge">SS</span><div><div class="label" id="focusLabel">本题你的位置</div><h3 id="focusName">游击手</h3></div><span class="role-counter" id="roleCounter"></span></div>
 <div aria-label="选择协同守备位置" class="roster" hidden="" id="roster"></div>
 <div aria-label="答题步骤" class="steps" role="group"><button class="step current" data-phase="move" type="button"><span class="index">01</span>跑位</button><button class="step" data-phase="action" type="button"><span class="index">02</span>处理</button><button class="step" data-phase="follow" type="button"><span class="index">03</span>后续</button></div>
-<div class="mobile-only m-verdict-head" hidden="" id="mobileVerdictHead"><div class="m-verdict-status" id="mobileVerdictStatus"><span class="m-vicon" id="mobileVerdictIcon">✓</span><strong id="mobileVerdictTitle" role="status">判断结果</strong></div><div class="m-result-tabs"><button data-mobile-pane="result" type="button">结果</button><button data-mobile-pane="replay" type="button">动画</button><button data-mobile-pane="alternatives" type="button" hidden>其他解法</button></div></div><div id="choicePanel"></div>
+<div class="mobile-only m-verdict-head" hidden="" id="mobileVerdictHead"><div class="m-verdict-status" id="mobileVerdictStatus"><span class="m-vicon" id="mobileVerdictIcon">✓</span><strong id="mobileVerdictTitle" role="status">判断结果</strong></div><div class="m-result-tabs"><button data-mobile-pane="result" type="button">结果</button><button data-mobile-pane="replay" type="button">动画</button><button id="routeCompareBtn" aria-haspopup="dialog" aria-controls="routeDialog" type="button" hidden>其他解法</button></div></div><div id="choicePanel"></div>
 <div class="selection-summary" id="selectionSummary"><div class="summary-row"><span>跑位</span><b class="empty" id="moveSummary">未选择</b></div><div class="summary-row"><span>处理</span><b class="empty" id="actionSummary">未选择</b></div><div class="summary-row"><span>传球</span><b class="empty" id="throwSummary">待判断</b></div></div>
 <div class="tools-row"><button id="undoBtn" type="button">↶ 撤回上一步</button><button id="resetAnswerBtn" type="button">重新作答</button></div>
 <div class="action-dock" id="actionDock"><button aria-label="撤销上一步" class="mobile-only m-undo" id="mobileUndoBtn" type="button">↶<small>撤销</small></button><button class="btn btn-primary" id="submitBtn" type="button">完成跑位与处理</button><button class="btn skip-btn" id="nextBtn" type="button">换一题</button><div class="dock-label" id="dockLabel" hidden></div></div>
@@ -527,6 +535,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
 <dialog aria-labelledby="briefTitle" class="m-dialog" id="briefDialog"><div class="dialog-head"><h2 id="briefTitle">本题</h2><button aria-label="关闭题干，返回球场" class="icon-btn" data-close="briefDialog" type="button">×</button></div><div class="dialog-body"><div class="m-facts" id="briefFacts"></div><h3 class="m-brief-title" id="briefScenarioTitle"></h3><p class="m-brief-desc" id="briefDesc"></p><div class="m-brief-role" id="briefRole"></div></div><div class="dialog-foot"><button class="btn btn-primary" data-close="briefDialog" id="briefStartBtn" type="button">返回球场</button></div></dialog>
 <dialog aria-labelledby="targetTitle" class="m-dialog" id="targetDialog"><div class="dialog-head"><h2 id="targetTitle">选择位置</h2><button aria-label="关闭位置列表" class="icon-btn" data-close="targetDialog" type="button">×</button></div><div class="dialog-body"><div class="m-target-list" id="targetList"></div></div><div class="dialog-foot"><button class="btn" data-close="targetDialog" type="button">返回球场点选</button></div></dialog>
 <dialog aria-labelledby="roleTitle" class="m-dialog" id="roleDialog"><div class="dialog-head"><h2 id="roleTitle">切换守备员</h2><button aria-label="关闭守备员列表" class="icon-btn" data-close="roleDialog" type="button">×</button></div><div class="dialog-body"><div class="m-role-list" id="roleList"></div></div><div class="dialog-foot"><button class="btn btn-primary" data-close="roleDialog" type="button">返回当前守备员</button></div></dialog>
+<dialog aria-labelledby="routeTitle" class="m-dialog" id="routeDialog"><div class="dialog-head"><h2 id="routeTitle">解法对比</h2><button aria-label="关闭解法对比" class="icon-btn" data-close="routeDialog" type="button">×</button></div><div class="dialog-body"><div class="route-choices" id="routeChoices"></div></div><div class="dialog-foot"><button class="btn" data-close="routeDialog" type="button">返回球场</button></div></dialog>
 <dialog aria-labelledby="detailTitle" class="m-dialog" id="detailDialog"><div class="dialog-head"><h2 id="detailTitle">结果 / 解析</h2><button aria-label="关闭解析，返回球场" class="icon-btn" data-close="detailDialog" type="button">×</button></div><div class="dialog-body" id="mobileDetailBody" tabindex="0"></div><div class="dialog-foot"><button class="btn" data-close="detailDialog" type="button">返回结果</button><button class="btn btn-primary" id="detailReplayBtn" type="button">在球场看演示</button></div></dialog>
 <noscript><div class="fatal">此训练器需要 JavaScript。请用浏览器打开 HTML 文件，聊天软件的预览可能无法运行。</div></noscript>
 <script>window.__trainerReady=false;window.addEventListener('error',function(e){if(window.__trainerReady)return;var box=document.getElementById('bootWarning'),out=document.getElementById('bootError');if(box){box.hidden=false;out.textContent=e.message||'初始化失败';}});</script><script>
@@ -1480,6 +1489,9 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
  // Text is a presentation layer only: never edit scene IDs, roles or grading rules.
  const BASE_NAMES=['无人上垒','一垒有人','二垒有人','一二垒有人','三垒有人','一三垒有人','二三垒有人','满垒'];
  const BASE_SHORT=BASE_NAMES;
+ const BASE_BITS={FIRST:1,SECOND:2,THIRD:4};
+ const FORCE_RUNNER={FIRST:'HOME',SECOND:'FIRST',THIRD:'SECOND',HOME:'THIRD'};
+ const BALL_LABEL={ground:'已落地',fly:'未落地',line:'平飞球',deep:'深远落地',pitch:'投球 / 活球',held:'持球处理中'};
  const POSITION_NAMES={P:'投手',C:'捕手','1B':'一垒手','2B':'二垒手','3B':'三垒手',SS:'游击',LF:'左外野',CF:'中外野',RF:'右外野'};
  const CATEGORY_NAMES={ground:'内野滚地球',infieldin:'内野前移',fly:'外野高飞球',single:'外野落地球',gap:'深远落地球',bunt:'短打',steal:'盗垒',wild:'暴投',line:'平飞球',force:'一垒先完成出局',popup:'内野高飞球',pickoff:'牵制球',error:'失误处理'};
  const FOLLOW_LABELS={stop:'不再传球',throw:'继续传球'};
@@ -1514,42 +1526,58 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   return t.replace(/\s+([，。；、])/g,'$1').replace(/([，；])\s+/g,'$1').replace(/。{2,}/g,'。').trim();
  }
  function compactReason(t){return casualText(t);}
- // Only reading text is marked. Choices and field tokens remain neutral.
- // Match whole action phrases first so a negation cannot lose its meaning.
- function readingHTML(input){
-  const t=casualText(input);
-  const rules=[
-   ['rule',/(?:不能|不要|不用|无需|不必|不再|不是)(?:只)?(?:封杀|踩[一二三本]?垒|抢球|再传球|直接长传|故意漏球)|(?:接到球)?要触杀|打者已(?:经)?出局|裁判已喊出局|等外野碰球后/gu],
-   ['state',/[一二三、]{1,4}垒有人|满垒|无人上垒|[012一二两] ?出局|[一二三]垒跑者/gu],
-   ['play',/打二打一|踩二传一|打双杀|[一二三]垒手出去打截|游击出去打截|出去打截|两人接力打截|第一打截位|第二打截位|接球传球|接球后持球|补位防漏球|补垒接球|(?:去)?[一二三本]垒(?:后面)?补位|接球(?:踩[一二三]垒)?[，、]?再传[一二三本]垒|接球传[一二三本]垒|接球踩垒|接球触杀|(?:再传|转传|传回|传|盗|冲)[一二三本]垒|封杀|接杀/gu]
-  ];
+ // Prefer complete decisions and runner movements over shorter overlapping terms.
+ const READING_RUNNERS=/(?:[一二三]垒跑者|垒上跑者|跑者|打者)(?:踩着垒等外野碰球后起跑|(?:正)?继续(?:往[一二三本]垒跑|冲本垒)|过一垒后继续往二垒跑|(?:已经?|刚)?(?:到|过|停在|留在)[一二三本]垒|也留在一垒|往[一二三本]垒(?:启动|跑)?|跑一垒|刚启动|延迟启动|先起跑|停住|离垒较远|没有启动|留在原垒|还在打击区|仍在打击区|没有保送|(?:已经?|先)?出局|(?:已经?|刚)?得分)/gu;
+ const READING_TIMING=/(?:赶在跑者前面|(?:仍)?来得及(?:抓人|触杀)|(?:已)?来不及(?:抓人|触杀)|直传太远或没站稳|站稳后|还没稳住脚|还没(?:跑)?过半程|离本垒还远|还没到(?:[一二三本]垒|垒)|已经接近目标垒|(?:才)?刚(?:启动|起步|追到球)|外野手刚追到球|球还在场内|未出局也未获保送|踩着垒等外野碰球后起跑|等外野碰球后|不往前跑|不再往前跑|及时跑回垒上|留在垒上不跑)/gu;
+ const READING_STATE=/(?:[一二三、]{1,4}垒有人|满垒|无人上垒|(?:[012一二三两]|第三个) ?出局|末局下半平分|内野前移|[一二三]垒跑者)/gu;
+ const READING_RULE=/(?:现在)?(?:不能|不要|不用|无需|不必|不再|不是|别)(?:只)?(?:封杀(?:或触杀)?|踩[一二三本]?垒|抢球|(?:再)?传球|直接长传|故意漏球|追着跑者触杀)|(?:接到球)?要触杀|(?:打者|裁判已喊)出局|光踩[一二三本]?垒(?:没用|不够)|没有封杀关系|防传偏或漏接|防球漏过去|接住就换边|防漏球|拿稳球踩垒就能封杀/gu;
+ const READING_ACTION=/(?:打二打一|踩二传一|打双杀|[一二三]垒手出去打截|游击出去打截|出去打截|两人接力打截|第[一二]打截(?:位|手)|接球传球|接球后持球|补位防漏球|补垒接球|守位接应|接球人身后|(?:去)?[一二三本]垒(?:后面)?补位|接球(?:踩[一二三本]垒)?[，、]?再传[一二三本]垒|接球踩[一二三本]?垒|接球触杀|接球传[一二三本]垒|(?:直接传|再传|转传|传回|传到|传|盗|冲)[一二三本]垒|接杀飞球|双杀|封杀|触杀|接杀)/gu;
+ const READING_PLAY=/(?:[投捕]手|[一二三]垒手|游击|[左中右]外野)(?:正面|方向)(?:滚地球|高飞球|平飞球|短打)|深远球已落地|球已经落地|界内短打|滚地球|高飞球|平飞球|暴投|投球漏到捕手身后|(?:已经)?喊「我来」/gu;
+ const EXPLANATION_MARKS=[['rule',READING_RULE],['rule',READING_TIMING],['state',READING_RUNNERS],['play',READING_ACTION],['state',READING_STATE]];
+ const SITUATION_MARKS=[['state',/可能停住(?:，也可能继续冲本垒)?/gu],['state',READING_RUNNERS],['state',READING_TIMING],['play',READING_PLAY],['state',READING_STATE]];
+ function readingMark(type,text){return `<mark class="kw kw-${type}">${esc(text)}</mark>`;}
+ function highlightReading(t,rules){
   const candidates=[];
-  for(const [type,re] of rules)for(const m of t.matchAll(re))candidates.push({type,start:m.index,end:m.index+m[0].length,value:m[0]});
-  // A paragraph has at most four highlights; long text stays mostly plain.
-  candidates.sort((a,b)=>a.start-b.start||b.end-a.end||(['rule','state','play'].indexOf(a.type)-['rule','state','play'].indexOf(b.type)));
-  const picked=[];let end=-1,used=0;
-  const cap=t.length<=22?2:t.length<=70?3:4, budget=Math.max(9,Math.floor(t.length*.50));
-  for(const c of candidates){if(c.start<end||picked.length>=cap||used+c.value.length>budget)continue;picked.push(c);end=c.end;used+=c.value.length;}
+  for(const [type,re] of rules)for(const m of t.matchAll(re))candidates.push({type,start:m.index,end:m.index+m[0].length});
+  const picked=[],cap=t.length<=22?3:t.length<=64?5:7,budget=Math.max(12,Math.ceil(t.length*.62));
+  let used=0;
+  for(const mark of candidates){
+   if(picked.length===cap)break;
+   const length=mark.end-mark.start;
+   if(used+length>budget||picked.some(p=>mark.start<p.end&&p.start<mark.end))continue;
+   picked.push(mark);used+=length;
+  }
   let html='',at=0;
-  for(const c of picked){html+=esc(t.slice(at,c.start))+`<mark class="kw kw-${c.type}">${esc(c.value)}</mark>`;at=c.end;}
+  for(const c of picked.sort((a,b)=>a.start-b.start)){
+   html+=esc(t.slice(at,c.start))+readingMark(c.type,t.slice(c.start,c.end));at=c.end;
+  }
   return html+esc(t.slice(at));
  }
+ function readingHTML(input){return highlightReading(casualText(input),EXPLANATION_MARKS);}
+ function sceneReadingHTML(input){return highlightReading(casualText(input),SITUATION_MARKS);}
  function setReading(id,text){const n=$(id);if(!n)return;const html=readingHTML(text);if(n.innerHTML!==html)n.innerHTML=html;}
- function sceneReadingHTML(input){
-  const t=casualText(input);
-  const rules=[
-   ['state',/(?:无人上垒|满垒|一二垒有人|一三垒有人|二三垒有人|[一二三]垒有人|[012] ?出局|最后一局平分|内野前移)/gu],
-   ['play',/(?:投手|捕手|一垒手|二垒手|三垒手|游击|左外野|中外野|右外野)(?:正面|方向)?(?:滚地球|高飞球|平飞球|短打)?|(?:正面)?滚地球|高飞球|平飞球|界内短打|球已经落地|暴投|投球漏到捕手身后/gu],
-   ['rule',/(?:打者(?:跑一垒|停在一垒|过一垒后继续往二垒跑|还在打击区)|[一二三]垒跑者(?:往[一二三本]垒(?:跑|启动)?|继续往[一二三本]垒跑|踩着垒等外野碰球后起跑|离垒较远|没有启动|留在原垒)|垒上跑者(?:没有启动|留在原垒))/gu]
-  ];
-  const candidates=[];
-  for(const [type,re] of rules)for(const m of t.matchAll(re))candidates.push({type,start:m.index,end:m.index+m[0].length,value:m[0]});
-  candidates.sort((a,b)=>a.start-b.start||b.end-a.end);
-  const picked=[];let end=-1;
-  for(const c of candidates){if(c.start<end||picked.length>=5)continue;picked.push(c);end=c.end;}
-  let html='',at=0;
-  for(const c of picked){html+=esc(t.slice(at,c.start))+`<mark class="kw kw-${c.type}">${esc(c.value)}</mark>`;at=c.end;}
-  return html+esc(t.slice(at));
+ function revealReading(node){
+  if(!node||reduceMotion.matches||typeof node.animate!=='function')return;
+  const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT),chunks=[];
+  while(walker.nextNode())chunks.push([walker.currentNode,Array.from(walker.currentNode.data)]);
+  const count=chunks.reduce((sum,[,chars])=>sum+chars.length,0);
+  if(count<2)return;
+  const interval=Math.min(23,620/(count-1)),frames=[{opacity:0},{opacity:1}];
+  const contents=node.innerHTML;
+  let offset=0,last;
+  const reveal=el=>el.animate(frames,{duration:1,delay:interval*offset,fill:'backwards',easing:'steps(1,end)'});
+  for(const [text,chars] of chunks){
+   if(text.parentElement.matches('mark'))reveal(text.parentElement);
+   const fragment=document.createDocumentFragment();
+   for(const char of chars){
+    const glyph=document.createElement('span');
+    glyph.textContent=char;fragment.append(glyph);
+    last=reveal(glyph);offset++;
+   }
+   text.replaceWith(fragment);
+  }
+  // Restore the original inline text after playback, including its word boundaries.
+  last.finished.then(()=>{if(node.isConnected)node.innerHTML=contents;},()=>{});
  }
  function setSceneReading(id,text){const n=$(id);if(!n)return;const html=sceneReadingHTML(text);if(n.innerHTML!==html)n.innerHTML=html;}
  function pickoffTitle(s){return casualText(s.title);}
@@ -1970,6 +1998,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   for(const a of introAnimations)try{a.finish();}catch(_){}
   introState='ready';introSeq=0;introCaption='';el.field.classList.remove('intro-playing');el.field.classList.add('intro-ready');
   renderControls();
+  revealReading(el.choice.querySelector('.intro-scene-text'));
  }
  function introSegments(s){
   const segments=sceneFlights(s);
@@ -2018,6 +2047,14 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   stopSituationIntro(false);introState='judging';renderAll();
   const t=el.choice.querySelector('[data-move]');if(t&&!mobile())t.focus({preventScroll:true});
  }
+ function renderFieldScore(outText,outs,mask,runners,stage){
+  $('outsText').textContent=outText;
+  $('out1').classList.toggle('on',outs>0);$('out2').classList.toggle('on',outs>1);$('out3').hidden=outs<3;
+  $('runnersText').textContent=runners;
+  for(let i=1;i<=3;i++)$('mini'+i).classList.toggle('occupied',!!(mask&(1<<(i-1))));
+  $('ballKind').textContent=stage;
+  $('fieldScoreboard').classList.toggle('field-score-final',stage==='演示结果');
+ }
  function animateScoreboard(){
   const board=$('fieldScoreboard'),kind=$('ballKind');
   for(const node of Q('.out-light,.base-mini i,.ball-kind',board)){
@@ -2034,7 +2071,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
  function loadTask(t){
   $('toast').classList.remove('show');
   mobileResultPane='result';mobileResultRole=null;
-  ['briefDialog','targetDialog','roleDialog','detailDialog'].forEach(id=>{if($(id).open)closeDialog(id);});
+  ['briefDialog','targetDialog','roleDialog','detailDialog','routeDialog'].forEach(id=>{if($(id).open)closeDialog(id);});
   stopSituationIntro(false);stopReplay();replay=null;cancelDrag();suppressClickUntil=0;current=t;answered=false;grades={};judgedSolution=null;otherSolutions=[];history=[];phase='move';plans={};introState=t?'playing':'judging';
   $('app').classList.remove('correct-answer');
   $('fieldReplayHud').hidden=true;
@@ -2047,9 +2084,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   const index=E.practiceScenes.indexOf(s);
   $('qid').textContent=index<0?'错题原局面':'局面 '+String(index+1).padStart(2,'0')+' / '+E.practiceScenes.length;
   $('scenarioTitle').textContent=sceneTitle(s);setSceneReading('scenarioDesc',conciseCue(s));$('assumption').textContent='';
-  $('outsText').textContent=shortOuts(s);$('out1').classList.toggle('on',actualOuts(s)>0);$('out2').classList.toggle('on',actualOuts(s)>1);
-  $('runnersText').textContent=BASE_NAMES[s.mask];for(let i=1;i<=3;i++)$('mini'+i).classList.toggle('occupied',!!(s.mask&(1<<(i-1))));
-  $('ballKind').textContent={ground:'已落地',fly:'未落地',line:'平飞球',deep:'深远落地',pitch:'投球 / 活球',held:'持球处理中'}[s.kind];
+  renderFieldScore(shortOuts(s),actualOuts(s),s.mask,BASE_NAMES[s.mask],BALL_LABEL[s.kind]);
   renderAll();renderPool();animateScoreboard();
   setTimeout(()=>{if(current===t&&introState==='playing'&&!answered)playSituationIntro();},80);
  }
@@ -2250,7 +2285,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   const facts=[shortOuts(s),BASE_NAMES[s.mask],$('ballKind').textContent];
   el.choice.classList.remove('action-panel');
   const errLines=introSegments(s).map((x,i)=>x.text?`<li><b>${i+1}</b>${readingHTML(x.text)}</li>`:'').join('');
-  el.choice.innerHTML=`<div class="intro-control"><div class="intro-facts">${facts.map(x=>`<span>${esc(x)}</span>`).join('')}</div><h3>${esc(sceneTitle(s))}</h3>${errLines?`<ol class="intro-errors">${errLines}</ol>`:''}<p class="intro-scene-text">${readingHTML(conciseCue(s))}</p>${current.linked?`<p class="intro-resume">${readingHTML(s.continuation.text)}</p>`:''}<div class="intro-actions"><button class="btn btn-primary" id="introStartBtn" type="button">开始判断</button><button class="btn btn-blue" id="introReplayBtn" type="button">↻ 重播</button></div></div>`;
+  el.choice.innerHTML=`<div class="intro-control"><div class="intro-facts">${facts.map(x=>`<span>${esc(x)}</span>`).join('')}</div><h3>${esc(sceneTitle(s))}</h3>${errLines?`<ol class="intro-errors">${errLines}</ol>`:''}<p class="intro-scene-text">${sceneReadingHTML(conciseCue(s))}</p>${current.linked?`<p class="intro-resume">${readingHTML(s.continuation.text)}</p>`:''}<div class="intro-actions"><button class="btn btn-primary" id="introStartBtn" type="button">开始判断</button><button class="btn btn-blue" id="introReplayBtn" type="button">↻ 重播</button></div></div>`;
   $('fieldInstruction').textContent='';setFieldPhase('');
  }
  function syncQuestionHeader(){
@@ -2362,7 +2397,10 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   $('app').classList.toggle('correct-answer',ok);
   if(ok)playCorrectSound();
   persist();renderAll();renderResults();renderPool();initReplay();
-  if(mobile()){renderReplay(replay.total);renderMobileControls();}else if(!reduceMotion.matches)playReplay(true);else renderReplay(0);
+  if(mobile()){renderReplay(replay.total);renderMobileControls();}else if(!reduceMotion.matches)playReplay(true);else renderReplay(replay.total);
+  const takeaway=mobile()?el.choice.querySelector('.m-reason-short'):(
+   document.querySelector('#answerDetails .correction')||document.querySelector('#answerDetails .takeaway'));
+  revealReading(takeaway);
   if(!mobile())toast(ok?'答对了！':'有需要调整的地方 · 已显示参考答案');
 
   return true;
@@ -2410,13 +2448,15 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
    return true;
   });
  }
+ function routeCondition(s,v,p){
+  if(s.homeFollow&&v.id==='reference')return '三垒跑者停住，或已来不及触杀时，投手在一垒完成出局后持球。';
+  return v.note||s.cutoffRead?.relay||roleReason(s,p,v.roles[p]);
+ }
  function renderAlternativeList(){
   const s=current.scene,p=settings.mode==='team'?s.main:focus;
   const cards=otherSolutions.map(v=>{
    const plan=v.roles[p];
-   const condition=s.homeFollow&&v.id==='reference'
-     ?'三垒跑者停住，或已来不及触杀时，投手在一垒完成出局后持球。'
-     :v.note||s.cutoffRead?.relay||roleReason(s,p,plan);
+   const condition=routeCondition(s,v,p);
    const chain=v.chain.length?`<ol>${v.chain.map(c=>`<li>${readingHTML(c.text)}</li>`).join('')}</ol>`:'';
    const reassigned=settings.mode==='team'?roles().filter(role=>{
     if(role===p)return false;
@@ -2434,18 +2474,18 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   let html='';
   for(const p of roles()){
    const g=grades[p],a=g.actual,r=g.reference;
-   function row(label,good,actual,correct){return `<div class="verdict-row ${good?'':'wrong'}"><span class="vmark">${good?'✓':'×'}</span><div>${label}：${good?`<strong>${esc(correct)}</strong>`:`<del>${esc(actual)}</del><br><strong>参考：${esc(correct)}</strong>`}</div></div>`;}
+   function row(label,good,actual,correct){const reference=readingMark('play',correct);return `<div class="verdict-row ${good?'':'wrong'}"><span class="vmark">${good?'✓':'×'}</span><div>${label}：${good?`${reference}`:`<del>${esc(actual)}</del><br><strong>参考：</strong>${reference}`}</div></div>`;}
    html+=`<article class="answer-card ${g.ok?'':'incorrect'}"><h4>${p} · ${E.POS[p]}<span>${g.ok?g.alternative?'另一种处理':'通过':'需调整'}</span></h4>`;
    html+=row('跑位',g.move,moveChoiceLabel(a.move,p),moveChoiceLabel(r.move,p));
    html+=row('处理',handlingOf(a.action)===handlingOf(r.action),actName(a.action),actName(r.action));
    const next=followName(r.action),pickedNext=followName(a.action);
    if(next)html+=row('后续',pickedNext===next,pickedNext||'—',next);
    if(E.ACT[r.action].target)html+=row('传球',g.target,zoneName(a.target,p),zoneName(r.target,p));
-   else if(a.action&&E.ACT[a.action].target)html+=`<div class="verdict-row wrong"><span class="vmark">×</span><div>这一步不用再传球。</div></div>`;
+   else if(a.action&&E.ACT[a.action].target)html+=`<div class="verdict-row wrong"><span class="vmark">×</span><div>${readingHTML("这一步不用再传球。")}</div></div>`;
    if(g.alternative)html+=`<p class="alternative">按合理处理计分</p>`;
-   html+=`<div class="reason"><strong>要点</strong>${readingHTML(roleReason(current.scene,p,r))}${!g.ok?`<p style="margin-top:6px">${readingHTML(explainMismatch(g,p))}</p>`:''}</div></article>`;
+   html+=`<div class="reason"><strong>要点</strong><span class="takeaway">${readingHTML(roleReason(current.scene,p,r))}</span>${!g.ok?`<p class="correction" style="margin-top:6px">${readingHTML(explainMismatch(g,p))}</p>`:''}</div></article>`;
   }
-  if(settings.mode==='single'&&current.scene.positions.length>1){html+=`<details class="help-section" style="margin:12px 0 0"><summary style="font-size:12px;color:var(--mint);cursor:pointer;padding:8px 0">其他关键配合</summary>`;for(const p of (judgedSolution?Object.keys(judgedSolution.roles):current.scene.positions).filter(p=>p!==focus)){const r=judgedSolution&&judgedSolution.roles[p]||current.scene.roles[p];html+=`<p style="font-size:12px;margin-top:8px"><strong>${p} · ${E.POS[p]}</strong><br>${esc(routeText(r,p))}<br><span style="color:var(--muted)">${readingHTML(roleReason(current.scene,p,r))}</span></p>`;}html+='</details>';}
+  if(settings.mode==='single'&&current.scene.positions.length>1){html+=`<details class="help-section" style="margin:12px 0 0"><summary style="font-size:12px;color:var(--mint);cursor:pointer;padding:8px 0">其他关键配合</summary>`;for(const p of (judgedSolution?Object.keys(judgedSolution.roles):current.scene.positions).filter(p=>p!==focus)){const r=judgedSolution&&judgedSolution.roles[p]||current.scene.roles[p];html+=`<p style="font-size:12px;margin-top:8px"><strong>${p} · ${E.POS[p]}</strong><br>${readingHTML(routeText(r,p))}<br><span style="color:var(--muted)">${readingHTML(roleReason(current.scene,p,r))}</span></p>`;}html+='</details>';}
   if(otherSolutions.length)html+=`<section class="other-routes" aria-label="其他解法"><h4>其他解法</h4>${renderAlternativeList()}</section>`;
   $('answerDetails').innerHTML=html;
  }
@@ -2494,6 +2534,68 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
  // Reference replay. A fresh animation is created per submission and is
  // cancelled before navigating, changing filters, dragging, or hiding the tab.
  function stopReplay(){cancelAnimationFrame(raf);raf=0;playing=false;lastFrame=0;if($('playBtn'))$('playBtn').textContent=replay&&replay.t>=replay.total?'↻ 重播':'▶ 播放';syncMobileReplay();}
+ // The play only settles advances explicitly shown in the scenario.
+ function replayOutcomePhases(s,solution,phases,localForce,routes){
+  const retired=new Set();
+  let outs=actualOuts(s),passed=0;
+  function runnerOut(bag){
+   if(s.recoveryRunner)return s.recoveryRunner;
+   if(/^po[123]-/.test(s.id))return bag;
+   return routes.find(r=>r.to===bag&&r.lead!==1)?.from||FORCE_RUNNER[bag];
+  }
+  function snapshot(phase){
+   const advanced=phase.type!=='move'||outs>actualOuts(s),final=phase.type==='finish';
+   const inningOver=outs===3;
+   let occupied=0,advancing=false;
+   const settled={};
+   for(const from of [...Object.keys(BASE_BITS),'HOME']){
+    if(inningOver||retired.has(from)||(from!=='HOME'&&!(s.mask&BASE_BITS[from])))continue;
+    const route=routes.find(r=>r.from===from);
+    let base=from;
+    if(advanced&&route){
+     if(route.lead===1)base=route.to;
+     else if(s.cutoffRead&&from==='SECOND'&&(solution.id==='cutoff-hold'||passed===0))base='THIRD';
+     else if(final&&s.homeFollow&&from==='THIRD'&&solution.id==='reference')base='THIRD';
+     else{base=null;advancing=true;}
+    }else if(from==='HOME')continue;
+    if(BASE_BITS[base]){occupied|=BASE_BITS[base];settled[from]=base;}
+   }
+   return {outs,mask:occupied,runners:inningOver?'换边':advancing?'跑者在推进':BASE_NAMES[occupied],stage:final?'演示结果':'演示中',
+    retired:inningOver?[...Object.keys(BASE_BITS),'HOME']:[...retired],settled};
+  }
+  const opening={outs,mask:s.mask,runners:BASE_NAMES[s.mask],stage:'演示中',retired:[],settled:{}};
+  const timeline=phases.map(phase=>{
+   const start=snapshot(phase);
+   let next=outs,bag;
+   if((phase.type==='move'&&!localForce)||phase.type==='carry'){
+    next=E.outsForPlay(s,{roles:solution.roles,chain:[]});
+    if(phase.type==='carry')bag=solution.roles[s.main].move;
+   }else if(phase.type==='pass'){
+    bag=solution.chain[passed].to;
+    next=E.outsForPlay(s,{roles:solution.roles,chain:solution.chain.slice(0,++passed)});
+   }
+   if(next>outs&&bag)retired.add(runnerOut(bag));
+   outs=next;
+   return {start:phase===phases[0]?opening:start,end:snapshot(phase)};
+  });
+  return timeline;
+ }
+ function paintReplayScore(score){
+  if(replay.shownScore!==score){
+   replay.shownScore=score;
+   renderFieldScore(`${score.outs} 出局`,score.outs,score.mask,score.runners,score.stage);
+  }
+  for(const n of $('runnersLayer').children){
+   const from=n.dataset.base;
+   n.hidden=score.retired.includes(from);
+   const route=replay.runnerRoutes.get(from),base=score.settled[from];
+   if(score.stage==='演示结果'&&base&&route){
+    const point=xy(base);place(n,[point[0]+16,point[1]-16]);
+   }else if(route&&current.scene.cat!=='fly'&&!(current.scene.cutoffRead&&from==='SECOND'&&replay.solutionId!=='cutoff-hold')){
+    place(n,runnerEnd(route));
+   }
+  }
+ }
  function initReplay(solution=judgedSolution||E.evaluate(current.scene,plans,roles()).solution){
   stopReplay();
   const s=current.scene,chain=solution.chain,alternative=solution.id!==judgedSolution?.id;
@@ -2516,7 +2618,9 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
     chain.length?'按这条路线完成配合。':'球已控制。';
   phases.push({type:'finish',duration:700,text:finish});
   let t=0;for(const f of phases){f.start=t;t+=f.duration;f.end=t;}
-  replay={phases,chain,localForce,roles:solution.roles,solutionId:solution.id,alternative,total:t,t:0};$('playbackCard').hidden=false;
+  const routes=promptRunnerRoutes(s),runnerRoutes=new Map(routes.map(route=>[route.from,route]));
+  const scores=replayOutcomePhases(s,solution,phases,localForce,routes);
+  replay={phases,scores,runnerRoutes,chain,localForce,roles:solution.roles,solutionId:solution.id,alternative,total:t,t:0};$('playbackCard').hidden=false;
   prepareReplayField();renderReplay(0);
  }
  function changeReplay(event){
@@ -2525,7 +2629,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   const id=button.dataset.routeReplay;
   const solution=id==='judged'?judgedSolution:otherSolutions.find(v=>v.id===id);
   if(!solution)return;
-  if($('detailDialog').open)closeDialog('detailDialog');
+  for(const id of ['detailDialog','routeDialog'])if($(id).open)closeDialog(id);
   initReplay(solution);
   if(mobile())mobilePane('replay',!reduceMotion.matches);
   else {
@@ -2567,6 +2671,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
    const advance=Math.max(0,Math.min(1,(replay.t-readAt)/(arrival-readAt)));
    if(runner)place(runner,lerp(xy('THIRD'),xy('HOME'),.94*advance));
   }
+  paintReplayScore(replay.scores[index][progress>=1?'end':'start']);
   if(f.motion)paintBall(f.motion.at(replay.t-f.start-(f.release||0)));
   else{
    const destination=xy(replay.roles[scene.main].move,scene.main);
@@ -2694,7 +2799,7 @@ $('errorsOptions').addEventListener('click',e=>{const b=e.target.closest('[data-
  }
  $('progressBtn').addEventListener('click',()=>{renderProgress();showDialog('progressDialog');});$('clearStatsBtn').addEventListener('click',()=>{if(confirm('清空正确率、错题和局面覆盖记录？此操作无法撤销。')){stats=emptyStats();persist();renderStats();renderProgress();renderPool();toast('本地训练记录已清空。');}});
  el.choice.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='introStartBtn')startJudgement();else if(b.id==='introReplayBtn')playSituationIntro();else if(b.dataset.move)pickMove(b.dataset.move);else if(b.dataset.handling)pickHandling(b.dataset.handling);else if(b.dataset.follow)pickFollow(b.dataset.follow==='throw');else if(b.dataset.throw)pickThrow(b.dataset.throw);});
- for(const id of ['answerDetails','mobileDetailBody','choicePanel','referenceReplayBtn'])$(id).addEventListener('click',changeReplay);
+ for(const id of ['answerDetails','mobileDetailBody','routeChoices','choicePanel','referenceReplayBtn'])$(id).addEventListener('click',changeReplay);
  $('roster').addEventListener('click',e=>{const b=e.target.closest('[data-role]');if(b)selectRole(b.dataset.role);});Q('.step').forEach(b=>b.addEventListener('click',()=>goPhase(b.dataset.phase)));
  $('submitBtn').addEventListener('click',primaryAction);$('nextBtn').addEventListener('click',()=>{if(answered){if(mobile())openMobileDetails();else playReplay(true);}else nextQuestion();});$('undoBtn').addEventListener('click',undo);$('resetAnswerBtn').addEventListener('click',resetAnswer);
  window.addEventListener('resize',()=>{if(drag){cancelDrag();renderStage();}});
@@ -2719,7 +2824,7 @@ $('errorsOptions').addEventListener('click',e=>{const b=e.target.closest('[data-
  function openBrief(fresh=false){
   if(!current)return;const s=current.scene;
   $('briefTitle').textContent=fresh?'本题':'题干';
-  $('briefFacts').innerHTML=[shortOuts(s),BASE_SHORT[s.mask],$('ballKind').textContent,settings.mode==='team'?'协同题':focus,...(current.linked?['连续局面']:[])].map(v=>`<span>${esc(v)}</span>`).join('');
+  $('briefFacts').innerHTML=[shortOuts(s),BASE_SHORT[s.mask],BALL_LABEL[s.kind],settings.mode==='team'?'协同题':focus,...(current.linked?['连续局面']:[])].map(v=>`<span>${esc(v)}</span>`).join('');
   $('briefScenarioTitle').textContent=sceneTitle(s);setSceneReading('briefDesc',conciseCue(s));
   $('briefRole').innerHTML=`<span class="position-badge">${esc(focus)}</span><span>${settings.mode==='team'?`协同题 · ${roles().length} 个位置`:`你的位置：${esc(E.POS[focus])}`}</span>`;
   $('briefStartBtn').textContent='返回球场';
@@ -2735,6 +2840,23 @@ $('errorsOptions').addEventListener('click',e=>{const b=e.target.closest('[data-
   if(!current||answered||settings.mode!=='team')return;
   $('roleList').innerHTML=roles().map(p=>`<button class="btn ${p===focus?'active':''}" data-mobile-role="${p}"><b>${p}</b><div>${esc(E.POS[p])}${E.complete(plans[p])?' ✓':''}<span>${E.complete(plans[p])?esc(routeText(plans[p],p)):'还未完成安排'}</span></div></button>`).join('');showDialog('roleDialog');
  }
+ function openRouteComparison(){
+  if(!answered||!otherSolutions.length)return;
+  const s=current.scene,p=settings.mode==='team'?s.main:focus;
+  const cutoff=p===s.main?s.positions.find(pos=>s.roles[pos].move==='CUT'):p;
+  const routes=[judgedSolution,...otherSolutions];
+  $('routeChoices').innerHTML=routes.map(v=>{
+   const current=v.id===judgedSolution.id,plan=v.roles[p],cutoffPlan=v.roles[cutoff];
+   let title=routeText(plan,p),condition=routeCondition(s,v,p);
+   if(s.cutoffRead&&s.roles[cutoff]?.move==='CUT'){
+    if(cutoffPlan.action==='FIELD'){title='接球后持球';condition='跑者停在三垒，打者留在一垒。';}
+    else if(cutoffPlan.target==='HOME'){title='直接传本垒';condition='跑者继续冲本垒，直传能赶在跑者前面。';}
+    else if(cutoffPlan.target==='CUT2'){title='传第二打截位';condition='跑者冲本垒，直传太远或没站稳，第二打截手已到位且来得及。';}
+   }
+   return `<button class="route-option" type="button" data-current="${current}" data-route-replay="${current?'judged':esc(v.id)}"><span><strong>${esc(title)}${current?'<span class="route-status">判分路线</span>':''}</strong><span class="route-condition">${readingHTML(condition)}</span></span><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#ui-play"></use></svg></button>`;
+  }).join('');
+  showDialog('routeDialog');$('routeChoices').parentElement.scrollTop=0;
+ }
  function openMobileDetails(){
   if(!answered)return;
   const copy=$('resultCard').cloneNode(true);copy.hidden=false;copy.classList.add('m-full-result');copy.removeAttribute('id');copy.removeAttribute('aria-live');Q('[id]',copy).forEach(n=>n.removeAttribute('id'));$('mobileDetailBody').replaceChildren(copy);showDialog('detailDialog');$('mobileDetailBody').scrollTop=0;
@@ -2745,7 +2867,7 @@ $('errorsOptions').addEventListener('click',e=>{const b=e.target.closest('[data-
   if(which==='result'&&replay?.alternative)initReplay(judgedSolution);
   if(which!=='replay'){stopReplay();if(replay)renderReplay(replay.total);}
   renderMobileControls();
-  if(which==='replay'){if(autoplay)playReplay(true);syncMobileReplay();}
+  if(which==='replay'){if(autoplay){if(reduceMotion.matches)renderReplay(replay.total);else playReplay(true);}syncMobileReplay();}
  }
  function syncMobileReplay(){
   const caption=$('mReplayCaption');if(!caption)return;
@@ -2762,7 +2884,6 @@ $('errorsOptions').addEventListener('click',e=>{const b=e.target.closest('[data-
  function renderMobileControls(){
   $('controlCard').classList.toggle('m-answered',answered);el.choice.classList.toggle('action-panel',!answered&&phase==='action');
   el.choice.classList.toggle('move-panel',!answered&&phase==='move'&&!introLocked());
-  el.choice.classList.toggle('alternative-panel',answered&&mobileResultPane==='alternatives');
   el.choice.classList.toggle('replay-panel',answered&&mobileResultPane==='replay');
   el.choice.classList.toggle('throw-panel',!answered&&phase==='throw');
   el.choice.classList.toggle('feedback-panel',answered&&mobileResultPane==='result');
@@ -2778,14 +2899,11 @@ $('errorsOptions').addEventListener('click',e=>{const b=e.target.closest('[data-
    const gs=Object.values(grades),ok=gs.every(g=>g.ok),right=gs.filter(g=>g.ok).length;
    $('mobileVerdictStatus').classList.toggle('bad',!ok);$('mobileVerdictIcon').textContent=ok?'✓':'↗';
    $('mobileVerdictTitle').textContent=ok?(gs.some(g=>g.alternative)?'这样也可以':'答对了！'):roles().length>1?right+'/'+roles().length+' 个位置正确':'需要调整';
-   const alternativesButton=document.querySelector('[data-mobile-pane="alternatives"]');
-   alternativesButton.hidden=!otherSolutions.length;
+   $('routeCompareBtn').hidden=!otherSolutions.length;
    Q('[data-mobile-pane]').forEach(b=>{b.classList.toggle('active',b.dataset.mobilePane===mobileResultPane);b.setAttribute('aria-pressed',String(b.dataset.mobilePane===mobileResultPane));});
    $('nextBtn').textContent='完整解析';
    if(mobileResultPane==='replay'){
     el.choice.innerHTML=`<div class="m-replay-area"><div class="m-replay-heading"><p id="mReplayCaption" class="m-replay-caption"></p>${replay?.alternative?`<button type="button" class="recap-switch" data-route-replay="judged">判分路线</button>`:''}</div><div class="m-replay-timeline"><input id="mReplayRange" type="range" min="0" max="1000" value="0" aria-label="参考动画进度"><span id="mReplayStep"></span></div><div class="m-replay-controls"><button class="btn btn-blue" id="mPlayBtn">▶ 播放</button><button class="btn" id="mStepBtn">下一步</button><button class="btn" id="mSpeedBtn" aria-label="改变动画速度">1×</button></div></div>`;syncMobileReplay();
-   }else if(mobileResultPane==='alternatives'){
-    el.choice.innerHTML=renderAlternativeList();
    }else{
     const p=mobileResultRole&&grades[mobileResultRole]?mobileResultRole:roles().find(p=>!grades[p].ok)||focus,g=grades[p];mobileResultRole=p;
     const r=g.reference;
@@ -2819,6 +2937,7 @@ $('errorsOptions').addEventListener('click',e=>{const b=e.target.closest('[data-
   document.querySelector('.question').addEventListener('click',e=>{if(mobile()&&!e.target.closest('button'))openBrief(false);});
   $('mobileRoleBtn').addEventListener('click',openRoleList);$('mobileUndoBtn').addEventListener('click',undo);
   $('mobileVerdictHead').addEventListener('click',e=>{const b=e.target.closest('[data-mobile-pane]');if(b)mobilePane(b.dataset.mobilePane,b.dataset.mobilePane==='replay');});
+  $('routeCompareBtn').addEventListener('click',openRouteComparison);
   $('detailReplayBtn').addEventListener('click',()=>{closeDialog('detailDialog');mobilePane('replay',true);});
   $('targetList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;closeDialog('targetDialog');if(b.dataset.mobileMove)pickMove(b.dataset.mobileMove);else if(b.dataset.mobileThrow)pickThrow(b.dataset.mobileThrow);});
   $('roleList').addEventListener('click',e=>{const b=e.target.closest('[data-mobile-role]');if(b){closeDialog('roleDialog');selectRole(b.dataset.mobileRole);}});
