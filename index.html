@@ -151,6 +151,10 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
 .home-brand{min-width:0}
 .home-links{flex-shrink:0}
 .home-links button{white-space:nowrap}
+.home-links .home-sound{align-self:center;width:32px;height:36px;min-height:36px;padding:0;display:grid;place-items:center;border:1px solid #a7c2d5;border-radius:10px;background:#edf6fd;color:#37648a}
+.home-links .home-sound .ui-icon{width:16px;height:16px}
+.home-links .home-sound[aria-pressed="false"]{background:var(--paper);color:#6a7e8f}
+.home-sound[aria-pressed="true"] .speaker-slash,.home-sound[aria-pressed="false"] .speaker-waves{display:none}
 .home-brand .brand-ball{flex:none}
 .home-brand>div,.identity>div:last-child{min-width:0}
 .home-brand strong,.identity h1{white-space:nowrap}
@@ -165,6 +169,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
  .home-brand{gap:6px}
  .home-brand strong{letter-spacing:0}
  .home-links button{padding:5px;gap:4px}
+ #homeProgressBtn .ui-icon,#homeHelpBtn .ui-icon{display:none}
  .home-brand .brand-ball{width:27px;height:29px}
  .home-brand small{font-size:8px}
 }
@@ -230,6 +235,13 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
 @keyframes readyMark{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 .m-verdict-status .m-vicon{animation:symbolPop .42s cubic-bezier(.2,1.5,.5,1) both}
 .m-answer-route{animation:cardIn .3s ease-out both}
+.correct-answer .result-banner{padding:8px 10px;border:1px solid #a8c996;border-radius:13px}
+.correct-answer .m-verdict-status{padding:4px 7px;border-radius:11px}
+.correct-answer .result-banner,.correct-answer .m-verdict-status{background:#eaf5e2;color:#285b3b;animation:correctWash .55s ease-out}
+.correct-answer .result-symbol,.correct-answer .m-verdict-status .m-vicon{background:#d3ebc3;color:#205431;border-color:#84b580;animation:correctCheck .44s cubic-bezier(.2,.75,.3,1) both,correctRipple .54s ease-out}
+@keyframes correctCheck{0%{transform:scale(.72)}48%{transform:scale(1.2) rotate(-7deg)}75%{transform:scale(.97)}100%{transform:none}}
+@keyframes correctRipple{0%,24%{box-shadow:0 0 0 0 #81c68d88}100%{box-shadow:0 0 0 8px #81c68d00}}
+@keyframes correctWash{0%{background:#f7edb6}100%{background:#eaf5e2}}
 .choice.active{position:relative}
 .choice.active:after{content:'✓';position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:900;color:#2f7a52}
 .target.selected:before{animation:targetPulse .5s ease-out}
@@ -331,7 +343,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
 <div class="boot-warning" hidden="" id="bootWarning" role="alert"><strong>页面未能启动</strong><p>请用支持 JavaScript 的浏览器打开 HTML 文件。</p><details><summary>错误信息</summary><pre id="bootError"></pre></details><button class="btn" onclick="location.reload()" type="button">重新加载</button></div><main class="app" id="app"><section aria-label="训练开始页" class="start-screen" id="startScreen">
 <header class="home-top">
 <div class="home-brand"><span class="brand-ball"><svg aria-hidden="true" class="ui-icon" viewbox="0 0 24 24"><use href="#ui-ball"></use></svg></span><div><strong>守备练习簿 <span class="next-play">Next Play</span></strong><small>Baseball Situation Trainer</small></div></div>
-<nav aria-label="训练辅助" class="home-links"><button class="text-btn" id="homeProgressBtn" type="button"><svg aria-hidden="true" class="ui-icon" viewbox="0 0 24 24"><use href="#ui-chart"></use></svg> 记录</button><button class="text-btn" id="homeHelpBtn" type="button"><svg aria-hidden="true" class="ui-icon" viewbox="0 0 24 24"><use href="#ui-help"></use></svg> 规则</button></nav>
+<nav aria-label="训练辅助" class="home-links"><button class="text-btn" id="homeProgressBtn" type="button"><svg aria-hidden="true" class="ui-icon" viewbox="0 0 24 24"><use href="#ui-chart"></use></svg> 记录</button><button class="text-btn" id="homeHelpBtn" type="button"><svg aria-hidden="true" class="ui-icon" viewbox="0 0 24 24"><use href="#ui-help"></use></svg> 规则</button><button class="home-sound" id="homeSoundBtn" type="button" aria-label="音效" aria-pressed="true"><svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3Z"/><path class="speaker-waves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="speaker-slash" d="m16 9 5 6m0-6-5 6"/></svg></button></nav>
 </header>
 <div class="home-grid">
 <section aria-labelledby="homeTitle" class="home-hero">
@@ -429,7 +441,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
 <div class="focus-head"><button aria-label="切换守备员" class="mobile-only m-role-open" id="mobileRoleBtn" type="button"><span></span></button><span class="position-badge" id="positionBadge">SS</span><div><div class="label" id="focusLabel">本题你的位置</div><h3 id="focusName">游击手</h3></div><span class="role-counter" id="roleCounter"></span></div>
 <div aria-label="选择协同守备位置" class="roster" hidden="" id="roster"></div>
 <div aria-label="答题步骤" class="steps" role="group"><button class="step current" data-phase="move" type="button"><span class="index">01</span>跑位</button><button class="step" data-phase="action" type="button"><span class="index">02</span>处理</button><button class="step" data-phase="follow" type="button"><span class="index">03</span>后续</button></div>
-<div class="mobile-only m-verdict-head" hidden="" id="mobileVerdictHead"><div class="m-verdict-status" id="mobileVerdictStatus"><span class="m-vicon" id="mobileVerdictIcon">✓</span><strong id="mobileVerdictTitle">判断结果</strong></div><div class="m-result-tabs"><button data-mobile-pane="result" type="button">结果</button><button data-mobile-pane="replay" type="button">动画</button><button data-mobile-pane="alternatives" type="button" hidden>其他解法</button></div></div><div id="choicePanel"></div>
+<div class="mobile-only m-verdict-head" hidden="" id="mobileVerdictHead"><div class="m-verdict-status" id="mobileVerdictStatus"><span class="m-vicon" id="mobileVerdictIcon">✓</span><strong id="mobileVerdictTitle" role="status">判断结果</strong></div><div class="m-result-tabs"><button data-mobile-pane="result" type="button">结果</button><button data-mobile-pane="replay" type="button">动画</button><button data-mobile-pane="alternatives" type="button" hidden>其他解法</button></div></div><div id="choicePanel"></div>
 <div class="selection-summary" id="selectionSummary"><div class="summary-row"><span>跑位</span><b class="empty" id="moveSummary">未选择</b></div><div class="summary-row"><span>处理</span><b class="empty" id="actionSummary">未选择</b></div><div class="summary-row"><span>传球</span><b class="empty" id="throwSummary">待判断</b></div></div>
 <div class="tools-row"><button id="undoBtn" type="button">↶ 撤回上一步</button><button id="resetAnswerBtn" type="button">重新作答</button></div>
 <div class="action-dock" id="actionDock"><button aria-label="撤销上一步" class="mobile-only m-undo" id="mobileUndoBtn" type="button">↶<small>撤销</small></button><button class="btn btn-primary" id="submitBtn" type="button">完成跑位与处理</button><button class="btn skip-btn" id="nextBtn" type="button">换一题</button><div class="dock-label" id="dockLabel" hidden></div></div>
@@ -1729,7 +1741,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
  function safeStats(x){const s=emptyStats();if(!x||typeof x!=='object')return s;s.total=num(x.total);s.correct=Math.min(s.total,num(x.correct));s.streak=Math.min(s.correct,num(x.streak));for(const p of E.ORDER){const z=x.positions&&x.positions[p];if(z)s.positions[p]={total:num(z.total),correct:Math.min(num(z.total),num(z.correct))};}for(let o=0;o<3;o++)for(let m=0;m<8;m++){const k=o+'-'+m,z=x.coverage&&x.coverage[k];if(z)s.coverage[k]={total:num(z.total),correct:Math.min(num(z.total),num(z.correct))};}if(Array.isArray(x.wrong))s.wrong=[...new Set(x.wrong.filter(k=>{if(typeof k!=='string')return false;const [id,p]=k.split('@'),sc=E.BY_ID[id];return sc&&(p==='TEAM'||sc.roles[p]);}))].slice(-3000);return s;}
  // The old format could not distinguish the former default from a deliberate choice.
  let settings=safeSettings(saved.version===SETTINGS_VERSION?saved.settings:{...saved.settings,errors:DEFAULTS.errors}),
-     stats=safeStats(saved.stats),draft=clone(settings);
+     stats=safeStats(saved.stats),draft=clone(settings),soundEnabled=saved.soundEnabled!==false;
  let current=null,focus=null,phase='move',plans={},answered=false,grades={},history=[],drawn=new Set(),seenScenes=new Set(),catDraw={},posDraw={},recent=[],toastTimer=0,drag=null,suppressClickUntil=0;
  let replay=null,raf=0,speed=1,playing=false,lastFrame=0,judgedSolution=null,otherSolutions=[];
  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -1779,13 +1791,20 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
  $('homeStartBtn').addEventListener('click',startFromHome);
  $('homeResetBtn').addEventListener('click',()=>{draft={...DEFAULTS};renderDraft();});
  $('homeHelpBtn').addEventListener('click',()=>showDialog('helpDialog'));
+ const homeSoundBtn=$('homeSoundBtn');
+ homeSoundBtn.setAttribute('aria-pressed',String(soundEnabled));
+ homeSoundBtn.addEventListener('click',()=>{
+  soundEnabled=!soundEnabled;
+  homeSoundBtn.setAttribute('aria-pressed',String(soundEnabled));
+  persist();
+ });
  $('homeProgressBtn').addEventListener('click',()=>{renderProgress();renderHomeStats();showDialog('progressDialog');});
  $('homeBtn').addEventListener('click',backToStart);$('homeResumeBtn').addEventListener('click',resumeTraining);
  $('positionPicks').addEventListener('click',e=>{const b=e.target.closest('[data-position]');if(!b||b.disabled)return;draft.position=b.dataset.position;renderDraft();});
  $('settingsDialog').addEventListener('close',()=>{closeCategoryPicker();if(!started){mountSettings(true);draft=clone(settings);renderDraft();}});
 
  function showStorage(){$('storageStatus').hidden=storageOK;if(!storageOK){$('storageStatus').textContent='当前打开方式不允许持久保存；本次仍可训练，关闭页面后记录可能丢失。';}}
- function persist(){try{localStorage.setItem(KEY,JSON.stringify({version:SETTINGS_VERSION,settings,stats}));storageOK=true;}catch(_){storageOK=false;}showStorage();}
+ function persist(){try{localStorage.setItem(KEY,JSON.stringify({version:SETTINGS_VERSION,settings,stats,soundEnabled}));storageOK=true;}catch(_){storageOK=false;}showStorage();}
  function toast(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2400);}
  function svgEl(name,attrs){const n=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,String(v));return n;}
  function line(layer,a,b,attrs={}){const n=svgEl('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#338661','stroke-width':3,'stroke-linecap':'round',...attrs});$(layer).appendChild(n);return n;}
@@ -1942,6 +1961,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   mobileResultPane='result';mobileResultRole=null;
   ['briefDialog','targetDialog','roleDialog','detailDialog'].forEach(id=>{if($(id).open)closeDialog(id);});
   stopSituationIntro(false);stopReplay();replay=null;cancelDrag();suppressClickUntil=0;current=t;answered=false;grades={};judgedSolution=null;otherSolutions=[];history=[];phase='move';plans={};introState=t?'playing':'judging';
+  $('app').classList.remove('correct-answer');
   $('resultCard').hidden=true;$('playbackCard').hidden=true;
   if(!t){renderEmpty();return;}
   focus=t.focus;for(const p of roles())plans[p]={move:null,action:null,target:null};
@@ -2211,23 +2231,33 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
  function primaryAction(){if(!current||introLocked())return;if(answered){nextQuestion();return;}const unfinished=roles().filter(p=>!E.complete(plans[p]));if(unfinished.length){if(E.complete(currentAnswer())){selectRole(unfinished[0]);if(mobile())revealField();}else toast('请先完成当前守备员的跑位、处理和必要传球。');return;}submit();}
  let answerAudio;
  function playCorrectSound(){
+  if(!soundEnabled)return;
   const Audio=window.AudioContext||window.webkitAudioContext;
   if(!Audio)return;
   const chime=()=>{
+   if(!soundEnabled)return;
    const audio=answerAudio,start=audio.currentTime+.01;
-   [784,1046.5].forEach((frequency,i)=>{
-    const note=audio.createOscillator(),volume=audio.createGain(),at=start+i*.067;
-    note.type='sine';
-    note.frequency.value=frequency;
+   const melody=[
+    {frequency:493.88,delay:0,length:.14,peak:.10},
+    {frequency:587.33,delay:.06,length:.16,peak:.11},
+    {frequency:783.99,delay:.14,length:.25,peak:.13},
+    {frequency:587.33,delay:.14,length:.21,peak:.035}
+   ];
+   for(const {frequency,delay,length,peak} of melody){
+    const at=start+delay,note=audio.createOscillator(),volume=audio.createGain();
+    note.type='triangle';
+    note.frequency.setValueAtTime(frequency*.988,at);
+    note.frequency.exponentialRampToValueAtTime(frequency,at+.027);
     volume.gain.setValueAtTime(.001,at);
-    volume.gain.linearRampToValueAtTime(.09,at+.012);
-    volume.gain.exponentialRampToValueAtTime(.001,at+.14);
+    volume.gain.linearRampToValueAtTime(peak,at+.008);
+    volume.gain.exponentialRampToValueAtTime(peak*.54,at+.047);
+    volume.gain.exponentialRampToValueAtTime(.001,at+length);
     note.connect(volume);
     volume.connect(audio.destination);
     note.start(at);
-    note.stop(at+.15);
+    note.stop(at+length+.01);
     note.onended=()=>{note.disconnect();volume.disconnect();};
-   });
+   }
   };
   try{
    answerAudio ||= new Audio();
@@ -2243,10 +2273,11 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
   const ok=Object.values(grades).every(g=>g.ok);stats.total++;if(ok){stats.correct++;stats.streak++;stats.wrong=stats.wrong.filter(k=>k!==current.key);}else{stats.streak=0;if(!stats.wrong.includes(current.key))stats.wrong.push(current.key);}
   for(const p of roles()){const x=stats.positions[p]||(stats.positions[p]={total:0,correct:0});x.total++;if(grades[p].ok)x.correct++;}
   const k=current.scene.outs+'-'+current.scene.mask,c=stats.coverage[k]||(stats.coverage[k]={total:0,correct:0});c.total++;if(ok)c.correct++;
+  $('app').classList.toggle('correct-answer',ok);
   if(ok)playCorrectSound();
   persist();renderAll();renderResults();renderPool();initReplay();
   if(mobile()){renderReplay(replay.total);renderMobileControls();}else if(!reduceMotion.matches)playReplay(true);else renderReplay(0);
-  if(!mobile())toast(ok?'判断正确 · 已记录':'有需要调整的地方 · 已显示参考答案');
+  if(!mobile())toast(ok?'答对了！':'有需要调整的地方 · 已显示参考答案');
 
   return true;
  }
@@ -2315,7 +2346,7 @@ html.is-home .app{position:relative;display:block;inset:auto;width:auto;height:a
  }
  function renderResults(){
   const all=Object.values(grades),ok=all.every(g=>g.ok),n=all.filter(g=>g.ok).length,alt=all.some(g=>g.alternative);
-  $('resultCard').hidden=false;$('resultCard').classList.toggle('bad',!ok);$('resultSymbol').textContent=ok?'✓':'↗';$('resultTitle').textContent=ok?alt?'这样也可以':'判断正确':settings.mode==='team'?`${n}/${all.length} 个位置正确`:'需要调整';
+  $('resultCard').hidden=false;$('resultCard').classList.toggle('bad',!ok);$('resultSymbol').textContent=ok?'✓':'↗';$('resultTitle').textContent=ok?alt?'这样也可以':'答对了！':settings.mode==='team'?`${n}/${all.length} 个位置正确`:'需要调整';
   let html='';
   for(const p of roles()){
    const g=grades[p],a=g.actual,r=g.reference;
@@ -2643,7 +2674,7 @@ $('errorsOptions').addEventListener('click',e=>{const b=e.target.closest('[data-
   if(answered){
    const gs=Object.values(grades),ok=gs.every(g=>g.ok),right=gs.filter(g=>g.ok).length;
    $('mobileVerdictStatus').classList.toggle('bad',!ok);$('mobileVerdictIcon').textContent=ok?'✓':'↗';
-   $('mobileVerdictTitle').textContent=ok?(gs.some(g=>g.alternative)?'这样也可以':'判断正确'):roles().length>1?right+'/'+roles().length+' 个位置正确':'需要调整';
+   $('mobileVerdictTitle').textContent=ok?(gs.some(g=>g.alternative)?'这样也可以':'答对了！'):roles().length>1?right+'/'+roles().length+' 个位置正确':'需要调整';
    const alternativesButton=document.querySelector('[data-mobile-pane="alternatives"]');
    alternativesButton.hidden=!otherSolutions.length;
    Q('[data-mobile-pane]').forEach(b=>{b.classList.toggle('active',b.dataset.mobilePane===mobileResultPane);b.setAttribute('aria-pressed',String(b.dataset.mobilePane===mobileResultPane));});
